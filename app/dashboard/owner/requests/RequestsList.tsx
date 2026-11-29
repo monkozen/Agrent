@@ -11,11 +11,39 @@ type Request = {
     farmer: string;
     startDate: string;
     endDate: string;
+    startTime: string | null;
+    endTime: string | null;
+    days: number;
+    rate: number;
     total: number;
     note: string;
+    agreementVersion: string | null;
+    agreementAcceptedAt: string | null;
 };
 
-const tabs = ["all", "pending", "approved", "rejected"] as const;
+const tabs = ["all", "pending", "approved", "ongoing", "completed", "rejected"] as const;
+
+const formatDate = (date: string) =>
+    new Date(date + "T00:00:00").toLocaleDateString("en-PH", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+    });
+
+const peso = (amount: number) =>
+    "₱" + amount.toLocaleString("en-PH", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    });
+
+const badge: Record<string, string> = {
+    pending: "bg-amber-100 text-amber-800",
+    approved: "bg-green-100 text-green-800",
+    ongoing: "bg-blue-100 text-blue-800",
+    completed: "bg-gray-100 text-gray-700",
+    rejected: "bg-red-100 text-red-700",
+    cancelled: "bg-red-100 text-red-700",
+};
 
 export default function RequestsList({ requests: initial }: { requests: Request[] }) {
     const [requests, setRequests] = useState(initial);
@@ -26,21 +54,30 @@ export default function RequestsList({ requests: initial }: { requests: Request[
     const count = (s: string) =>
         s === "all" ? requests.length : requests.filter((r) => r.status.toLowerCase() === s).length;
 
-    const answer = async (id: string, status: "approved" | "rejected") => {
+    const updateStatus = async (
+        id: string,
+        currentStatus: string,
+        newStatus: "approved" | "rejected" | "ongoing" | "completed"
+    ) => {
         setLoading(id);
         setError("");
 
         const supabase = createClient();
-        const { error } = await supabase
+        const { data, error } = await supabase
             .from("reservations")
-            .update({ status, updated_at: new Date().toISOString() })
-            .eq("id", id);
+            .update({ status: newStatus, updated_at: new Date().toISOString() })
+            .eq("id", id)
+            .eq("status", currentStatus)
+            .select("id")
+            .maybeSingle();
 
         if (error) {
             setError(error.message);
+        } else if (!data) {
+            setError("The reservation status has changed. Please refresh the page.");
         } else {
             setRequests((prev) =>
-                prev.map((r) => r.id === id ? { ...r, status } : r)
+                prev.map((r) => r.id === id ? { ...r, status: newStatus } : r)
             );
         }
 
@@ -58,8 +95,7 @@ export default function RequestsList({ requests: initial }: { requests: Request[
                     <button
                         key={t}
                         onClick={() => setTab(t)}
-                        className={`rounded-full px-4 py-1.5 text-sm font-medium capitalize ${tab === t ? "bg-green-700 text-white" : "border border-gray-300 bg-white text-gray-700"
-                            }`}
+                        className={`rounded-full px-4 py-1.5 text-sm font-medium capitalize ${tab === t ? "bg-green-700 text-white" : "border border-gray-300 bg-white text-gray-700"}`}
                     >
                         {t} ({count(t)})
                     </button>
@@ -85,39 +121,76 @@ export default function RequestsList({ requests: initial }: { requests: Request[
                                 <p className="font-semibold text-gray-900">{r.farmer}</p>
                                 <p className="text-sm text-gray-500">{r.equipment}</p>
                             </div>
-                            <p className="text-sm text-gray-600">{r.startDate} – {r.endDate}</p>
-                            <p className="font-bold text-gray-900">
-                                ₱{r.total.toLocaleString("en-PH")}
-                            </p>
-                            <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs capitalize">
+                            <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${badge[r.status.toLowerCase()] ?? "bg-gray-100 text-gray-700"}`}>
                                 {r.status}
                             </span>
                         </div>
 
+                        <div className="mt-4 grid gap-3 rounded-lg bg-gray-50 p-4 text-sm sm:grid-cols-2">
+                            <p><span className="text-gray-500">Pickup:</span> {formatDate(r.startDate)} at {r.startTime?.slice(0, 5) ?? "Not specified"}</p>
+                            <p><span className="text-gray-500">Return:</span> {formatDate(r.endDate)} at {r.endTime?.slice(0, 5) ?? "Not specified"}</p>
+                            <p><span className="text-gray-500">Duration:</span> {r.days} day(s)</p>
+                            <p><span className="text-gray-500">Daily rate:</span> {peso(r.rate)}</p>
+                            <p className="font-bold text-green-800 sm:col-span-2">
+                                Estimated total: {peso(r.total)}
+                            </p>
+                        </div>
+
                         {r.note && (
                             <p className="mt-3 rounded-lg bg-gray-50 p-3 text-sm text-gray-600">
-                                Note: {r.note}
+                                Farmer's note: {r.note}
                             </p>
                         )}
 
-                        {r.status.toLowerCase() === "pending" && (
-                            <div className="mt-4 flex gap-2">
+                        <div className="mt-3 text-xs text-gray-500">
+                            <p>Agreement: {r.agreementVersion ?? "Not recorded"}</p>
+                            <p>
+                                Accepted: {r.agreementAcceptedAt
+                                    ? new Date(r.agreementAcceptedAt).toLocaleString("en-PH")
+                                    : "Not recorded"}
+                            </p>
+                        </div>
+
+                        <div className="mt-4 flex flex-wrap gap-2">
+                            {r.status === "pending" && (
+                                <>
+                                    <button
+                                        disabled={loading === r.id}
+                                        onClick={() => updateStatus(r.id, "pending", "approved")}
+                                        className="rounded-lg bg-green-700 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                                    >
+                                        {loading === r.id ? "Please wait..." : "Approve"}
+                                    </button>
+                                    <button
+                                        disabled={loading === r.id}
+                                        onClick={() => updateStatus(r.id, "pending", "rejected")}
+                                        className="rounded-lg border border-red-300 px-5 py-2 text-sm font-semibold text-red-600 disabled:opacity-50"
+                                    >
+                                        Reject
+                                    </button>
+                                </>
+                            )}
+
+                            {r.status === "approved" && (
                                 <button
                                     disabled={loading === r.id}
-                                    onClick={() => answer(r.id, "approved")}
-                                    className="rounded-lg bg-green-700 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                                    onClick={() => updateStatus(r.id, "approved", "ongoing")}
+                                    className="rounded-lg bg-blue-700 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50"
                                 >
-                                    Approve
+                                    {loading === r.id ? "Please wait..." : "Mark as Ongoing"}
                                 </button>
+                            )}
+
+                            {r.status === "ongoing" && (
                                 <button
                                     disabled={loading === r.id}
-                                    onClick={() => answer(r.id, "rejected")}
-                                    className="rounded-lg border border-red-300 px-5 py-2 text-sm font-semibold text-red-600 disabled:opacity-50"
+                                    onClick={() => updateStatus(r.id, "ongoing", "completed")}
+                                    className="rounded-lg bg-gray-700 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50"
                                 >
-                                    Reject
+                                    {loading === r.id ? "Please wait..." : "Mark as Completed"}
                                 </button>
-                            </div>
-                        )}
+                            )}
+                        </div>
                     </article>
                 ))}
             </div>

@@ -16,6 +16,8 @@ async function OwnerRequestsContent() {
   const { data, error } = await supabase
     .from("reservations")
     .select(`
+      start_time, end_time, rental_days, daily_rate,
+      agreement_version, agreement_accepted_at,
       id, status, start_date, end_date, estimated_total,
       renter_note, owner_response_note,
       equipment!inner(name, owner_id),
@@ -27,6 +29,12 @@ async function OwnerRequestsContent() {
   if (error) throw error;
 
   const requests = (data ?? []).map((r) => ({
+    startTime: r.start_time,
+    endTime: r.end_time,
+    days: r.rental_days,
+    rate: Number(r.daily_rate),
+    agreementVersion: r.agreement_version,
+    agreementAcceptedAt: r.agreement_accepted_at,
     id: r.id,
     status: r.status,
     equipment: r.equipment?.[0]?.name ?? "Equipment",

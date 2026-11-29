@@ -90,8 +90,8 @@ export default function RentalsList({ rentals: initial }: { rentals: Rental[] })
                         key={t}
                         onClick={() => setTab(t)}
                         className={`rounded-full px-4 py-1.5 text-sm font-medium capitalize ${tab === t
-                                ? "bg-green-700 text-white"
-                                : "border border-gray-300 bg-white text-gray-700"
+                            ? "bg-green-700 text-white"
+                            : "border border-gray-300 bg-white text-gray-700"
                             }`}
                     >
                         {t} ({count(t)})

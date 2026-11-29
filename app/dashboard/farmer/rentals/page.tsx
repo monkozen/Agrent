@@ -17,7 +17,8 @@ async function FarmerRentalsContent() {
     .from("reservations")
     .select(`
       id, status, start_date, end_date, rental_days,
-      daily_rate, estimated_total,
+      daily_rate, estimated_total, start_time, end_time,
+      agreement_version, agreement_accepted_at,
       equipment!reservations_equipment_id_fkey(id, name, location)
     `)
     .eq("renter_id", profile.id)
@@ -26,6 +27,10 @@ async function FarmerRentalsContent() {
   if (error) throw error;
 
   const rentals = (data ?? []).map((r) => ({
+    startTime: r.start_time,
+    endTime: r.end_time,
+    agreementVersion: r.agreement_version,
+    agreementAcceptedAt: r.agreement_accepted_at,
     id: r.id,
     status: r.status.toLowerCase(),
     startDate: r.start_date,

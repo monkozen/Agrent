@@ -6,6 +6,7 @@ import { MapPin } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import { createClient } from "@/lib/supabase/server";
 import { connection } from "next/server";
+import BookingForm from "./booking/BookingForm";
 
 async function EquipmentDetailContent({
   params,
@@ -187,6 +188,12 @@ async function EquipmentDetailContent({
             {item.description || "No description provided."}
           </p>
         </section>
+        <BookingForm
+          equipmentId={item.id}
+          equipmentName={item.name}
+          location={item.location}
+          dailyRate={Number(item.rental_price)}
+        />
       </div>
     </div>
   );
