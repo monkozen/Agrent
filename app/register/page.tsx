@@ -100,8 +100,6 @@ export default function RegisterPage() {
           setError(signUpError.message);
         }
 
-        setCaptchaToken(null);
-        setLoading(false);
         return;
       }
 
@@ -285,24 +283,34 @@ export default function RegisterPage() {
           </div>
 
           <div className="flex justify-center">
-            <Turnstile
-              siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
-              onSuccess={(token) => {
-                setCaptchaToken(token);
-                setError("");
-              }}
-              onExpire={() => {
-                setCaptchaToken(null);
-              }}
-              onError={() => {
-                setCaptchaToken(null);
-                setError(
-                  "Security verification failed. Please try again."
-                );
-              }}
-            />
+            {turnstileSiteKey ? (
+              <Turnstile
+                ref={turnstileRef}
+                siteKey={turnstileSiteKey}
+                options={{
+                  theme: "light",
+                  size: "flexible",
+                }}
+                onSuccess={(token) => {
+                  setCaptchaToken(token);
+                  setError("");
+                }}
+                onExpire={() => {
+                  setCaptchaToken(null);
+                }}
+                onError={() => {
+                  setCaptchaToken(null);
+                  setError(
+                    "Security verification failed. Please try again."
+                  );
+                }}
+              />
+            ) : (
+              <p role="alert" className="text-sm text-red-600">
+                Security verification is not configured. Please contact support.
+              </p>
+            )}
           </div>
-
           {error && (
             <p role="alert" className="text-sm text-red-600">
               {error}
