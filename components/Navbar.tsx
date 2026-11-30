@@ -11,6 +11,8 @@ import {
   LayoutDashboard,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { useLang } from "@/lib/i18n";
+import LanguageToggle from "@/components/LanguageToggle";
 
 type UserProfile = {
   full_name: string | null;
@@ -24,6 +26,7 @@ const roleLabels = {
 };
 
 export default function Navbar() {
+  const { t } = useLang();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [userName, setUserName] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -104,9 +107,9 @@ export default function Navbar() {
         </Link>
 
         <nav className="hidden items-center gap-6 text-base font-semibold text-gray-700 sm:flex">
-          <Link href="/" className="hover:text-green-700">Home</Link>
-          <Link href="/equipment" className="hover:text-green-700">Equipment</Link>
-          <Link href="/recommendations" className="hover:text-green-700">AI Recommendation</Link>
+          <Link href="/" className="hover:text-green-700">{t("Home")}</Link>
+          <Link href="/equipment" className="hover:text-green-700">{t("Equipment")}</Link>
+          <Link href="/recommendations" className="hover:text-green-700">{t("AI Recommendation")}</Link>
 
           {!loading && profile && (
             <Link
@@ -114,12 +117,13 @@ export default function Navbar() {
               className="inline-flex items-center gap-2 rounded-lg bg-green-50 px-4 py-2 text-sm font-semibold text-green-800 transition hover:bg-green-100"
             >
               <LayoutDashboard size={17} />
-              Dashboard
+              {t("Dashboard")}
             </Link>
           )}
         </nav>
 
         <div className="relative flex items-center gap-2 text-base">
+          <LanguageToggle />
           {loading ? (
             <div className="h-10 w-28 animate-pulse rounded-full bg-gray-100" />
           ) : profile ? (
@@ -139,7 +143,7 @@ export default function Navbar() {
                     {userName}
                   </p>
                   <p className="text-xs text-gray-500">
-                    {roleLabels[profile.role]}
+                    {t(roleLabels[profile.role])}
                   </p>
                 </div>
 
@@ -157,7 +161,7 @@ export default function Navbar() {
                       {userName}
                     </p>
                     <p className="text-xs text-gray-500">
-                      {roleLabels[profile.role]}
+                      {t(roleLabels[profile.role])}
                     </p>
                   </div>
 
@@ -167,7 +171,7 @@ export default function Navbar() {
                     className="mt-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
                   >
                     <Settings size={18} />
-                    Settings
+                    {t("Settings")}
                   </Link>
 
                   <form action="/auth/signout" method="post">
@@ -176,7 +180,7 @@ export default function Navbar() {
                       className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-red-600 transition hover:bg-red-50"
                     >
                       <LogOut size={18} />
-                      Log Out
+                      {t("Log Out")}
                     </button>
                   </form>
                 </div>
@@ -188,14 +192,14 @@ export default function Navbar() {
                 href="/login"
                 className="rounded-full px-4 py-2 font-semibold text-gray-800 hover:bg-green-50"
               >
-                Login
+                {t("Login")}
               </Link>
 
               <Link
                 href="/register"
                 className="rounded-full bg-green-700 px-5 py-2 font-bold text-white shadow-md hover:bg-green-800"
               >
-                Sign Up
+                {t("Sign Up")}
               </Link>
             </>
           )}

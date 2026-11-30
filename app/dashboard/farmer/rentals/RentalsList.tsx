@@ -5,6 +5,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { MapPin } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { useLang } from "@/lib/i18n";
+import StatusTimeline, { StatusPill } from "@/components/StatusTimeline";
 
 type Rental = {
     id: string;
@@ -21,14 +23,6 @@ type Rental = {
 
 const tabs = ["all", "pending", "approved", "completed", "cancelled"];
 
-const badge: Record<string, string> = {
-    pending: "bg-amber-100 text-amber-800",
-    approved: "bg-green-100 text-green-800",
-    completed: "bg-gray-100 text-gray-700",
-    cancelled: "bg-red-100 text-red-700",
-    rejected: "bg-red-100 text-red-700",
-};
-
 const peso = (n: number) => "₱" + n.toLocaleString("en-PH");
 
 const formatDate = (date: string) =>
@@ -39,6 +33,7 @@ const formatDate = (date: string) =>
     });
 
 export default function RentalsList({ rentals: initial }: { rentals: Rental[] }) {
+    const { t: tr } = useLang();
     const [rentals, setRentals] = useState(initial);
     const [tab, setTab] = useState("all");
     const [loading, setLoading] = useState<string | null>(null);
@@ -68,7 +63,7 @@ export default function RentalsList({ rentals: initial }: { rentals: Rental[] })
         if (error) {
             setError(error.message);
         } else if (!data) {
-            setError("Cancellation failed. The reservation may no longer be pending.");
+            setError(tr("Cancellation failed. The reservation may no longer be pending."));
         } else {
             setRentals((prev) =>
                 prev.map((r) => r.id === id ? { ...r, status: "cancelled" } : r)
@@ -94,7 +89,7 @@ export default function RentalsList({ rentals: initial }: { rentals: Rental[] })
                             : "border border-gray-300 bg-white text-gray-700"
                             }`}
                     >
-                        {t} ({count(t)})
+                        {tr(t === "all" ? "All" : t.charAt(0).toUpperCase() + t.slice(1))} ({count(t)})
                     </button>
                 ))}
             </div>
@@ -104,7 +99,7 @@ export default function RentalsList({ rentals: initial }: { rentals: Rental[] })
             <div className="space-y-4">
                 {shown.length === 0 && (
                     <p className="rounded-xl border border-dashed border-gray-300 p-10 text-center text-sm text-gray-500">
-                        Nothing here yet.
+                        {tr("Nothing here yet.")}
                     </p>
                 )}
 
@@ -113,9 +108,7 @@ export default function RentalsList({ rentals: initial }: { rentals: Rental[] })
                         <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-2">
                                 <h2 className="font-semibold text-gray-900">{r.name}</h2>
-                                <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${badge[r.status] ?? "bg-gray-100 text-gray-700"}`}>
-                                    {r.status}
-                                </span>
+                                <StatusPill status={r.status} />
                             </div>
 
                             <p className="mt-1 flex items-center gap-1 text-sm text-gray-500">
@@ -123,12 +116,12 @@ export default function RentalsList({ rentals: initial }: { rentals: Rental[] })
                             </p>
 
                             <p className="mt-1 text-sm text-gray-700">
-                                {formatDate(r.startDate)} – {formatDate(r.endDate)} ({r.days} days)
+                                {formatDate(r.startDate)} – {formatDate(r.endDate)} ({r.days} {tr("days")})
                             </p>
                         </div>
 
                         <div className="text-right">
-                            <p className="text-xs text-gray-500">Estimated total</p>
+                            <p className="text-xs text-gray-500">{tr("Estimated total")}</p>
                             <p className="text-xl font-bold text-green-800">{peso(r.total)}</p>
                         </div>
 
@@ -138,7 +131,7 @@ export default function RentalsList({ rentals: initial }: { rentals: Rental[] })
                                     href={`/equipment/${r.equipmentId}`}
                                     className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700"
                                 >
-                                    View
+                                    {tr("View")}
                                 </Link>
                             )}
 
@@ -148,10 +141,12 @@ export default function RentalsList({ rentals: initial }: { rentals: Rental[] })
                                     onClick={() => cancel(r.id)}
                                     className="rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-red-600 disabled:opacity-50"
                                 >
-                                    {loading === r.id ? "Cancelling..." : "Cancel"}
+                                    {loading === r.id ? tr("Cancelling...") : tr("Cancel")}
                                 </button>
                             )}
                         </div>
+
+                        <StatusTimeline status={r.status} />
                     </article>
                 ))}
             </div>

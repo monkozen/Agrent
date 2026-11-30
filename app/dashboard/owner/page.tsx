@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/Skeleton";
 import { connection } from "next/server";
 import Link from "next/link";
 import { ArrowRight, CalendarCheck, PlusCircle, Tractor, Wallet } from "lucide-react";
@@ -171,7 +172,7 @@ async function OwnerDashboardContent() {
 
 export default function OwnerDashboard() {
   return (
-    <Suspense fallback={<p>Loading owner dashboard...</p>}>
+    <Suspense fallback={<PageSkeleton role="owner" stats={4} />}>
       <OwnerDashboardContent />
     </Suspense>
   );

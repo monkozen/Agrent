@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/Skeleton";
 import { connection } from "next/server";
 
 import { Suspense } from "react";
@@ -69,7 +70,7 @@ async function OwnerRequestsContent() {
 
 export default function OwnerRequestsPage() {
   return (
-    <Suspense fallback={<p>Loading requests...</p>}>
+    <Suspense fallback={<PageSkeleton role="owner" stats={3} />}>
       <OwnerRequestsContent />
     </Suspense>
   );

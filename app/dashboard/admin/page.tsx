@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/Skeleton";
 import { connection } from "next/server";
 import { CalendarCheck, Tractor, Users, Wallet } from "lucide-react";
 import { Suspense } from "react";
@@ -279,7 +280,7 @@ async function AdminDashboardContent() {
 
 export default function AdminDashboard() {
   return (
-    <Suspense fallback={<p>Loading admin dashboard...</p>}>
+    <Suspense fallback={<PageSkeleton role="admin" stats={4} />}>
       <AdminDashboardContent />
     </Suspense>
   );
