@@ -76,20 +76,15 @@ export default function BookingForm({
             return;
         }
 
-        const { error } = await supabase.from("reservations").insert({
-            renter_id: userData.user.id,
-            equipment_id: equipmentId,
-            start_date: startDate,
-            end_date: endDate,
-            start_time: startTime,
-            end_time: endTime,
-            rental_days: days,
-            daily_rate: dailyRate,
-            estimated_total: total,
-            renter_note: note.trim() || null,
-            status: "pending",
-            agreement_version: AGREEMENT_VERSION,
-            agreement_accepted_at: new Date().toISOString(),
+        const { error } = await supabase.rpc("create_rental_request", {
+            p_equipment_id: equipmentId,
+            p_start_date: startDate,
+            p_end_date: endDate,
+            p_start_time: startTime,
+            p_end_time: endTime,
+            p_renter_note: note.trim() || null,
+            p_agreement_version: AGREEMENT_VERSION,
+            p_accept_agreement: accepted,
         });
 
         if (error) {
@@ -200,14 +195,17 @@ export default function BookingForm({
 
                 <div className="rounded-lg border border-gray-200 p-4 text-sm text-gray-600">
                     <h3 className="font-semibold text-gray-900">
-                        Rental Agreement — {AGREEMENT_VERSION}
+                        Rental Agreement — {AGREEMENT_VERSION} (Farmer signature)
                     </h3>
                     <ul className="mt-2 list-disc space-y-1 pl-5">
-                        <li>Your request is subject to the owner's approval.</li>
-                        <li>You agree to follow the agreed pickup and return schedule.</li>
-                        <li>You agree to return the equipment in the condition received, excluding normal wear.</li>
-                        <li>The estimated total is based on the listed daily rate and rental duration.</li>
-                        <li>Submitting a request does not guarantee availability.</li>
+                        <li>The equipment remains the owner's property and may not be sold, lent, transferred, or subleased.</li>
+                        <li>Use the equipment only for the agreed purpose, follow operating and safety instructions, and do not modify or tamper with it.</li>
+                        <li>Take reasonable care and promptly report faults, accidents, loss, or damage.</li>
+                        <li>Pre-existing defects and ordinary wear are not automatically chargeable. Responsibility for damage depends on evidence and its cause.</li>
+                        <li>Return the equipment at the agreed date and time. Extensions require the owner's prior approval.</li>
+                        <li>Any deposit or late fee must be separately disclosed and agreed before signing.</li>
+                        <li>Both parties should document condition and accessories at handover and return.</li>
+                        <li>Changes to the signed agreement require a new version accepted by both parties.</li>
                     </ul>
 
                     <label className="mt-4 flex items-start gap-2">
@@ -218,7 +216,7 @@ export default function BookingForm({
                             className="mt-1"
                         />
                         <span>
-                            I have read and agree to the rental agreement.
+                            I have read these terms and electronically sign this rental request. I understand the owner must countersign before the booking is approved.
                         </span>
                     </label>
                 </div>

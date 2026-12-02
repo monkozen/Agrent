@@ -5,6 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { MapPin } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import RentalEvidencePanel from "@/components/RentalEvidencePanel";
 
 type Rental = {
     id: string;
@@ -19,11 +20,12 @@ type Rental = {
     place: string;
 };
 
-const tabs = ["all", "pending", "approved", "completed", "cancelled"];
+const tabs = ["all", "pending", "approved", "ongoing", "completed", "rejected", "cancelled"];
 
 const badge: Record<string, string> = {
     pending: "bg-amber-100 text-amber-800",
     approved: "bg-green-100 text-green-800",
+    ongoing: "bg-blue-100 text-blue-800",
     completed: "bg-gray-100 text-gray-700",
     cancelled: "bg-red-100 text-red-700",
     rejected: "bg-red-100 text-red-700",
@@ -131,6 +133,8 @@ export default function RentalsList({ rentals: initial }: { rentals: Rental[] })
                             <p className="text-xs text-gray-500">Estimated total</p>
                             <p className="text-xl font-bold text-green-800">{peso(r.total)}</p>
                         </div>
+
+                        <div className="w-full"><RentalEvidencePanel reservationId={r.id} role="farmer" status={r.status} /></div>
 
                         <div className="flex w-full gap-2 sm:w-auto">
                             {r.equipmentId && (

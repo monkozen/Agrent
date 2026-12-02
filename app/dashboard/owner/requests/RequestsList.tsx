@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import RentalEvidencePanel from "@/components/RentalEvidencePanel";
 
 type Request = {
     id: string;
@@ -63,22 +64,38 @@ export default function RequestsList({ requests: initial }: { requests: Request[
         setError("");
 
         const supabase = createClient();
-        const { data, error } = await supabase
-            .from("reservations")
-            .update({ status: newStatus, updated_at: new Date().toISOString() })
-            .eq("id", id)
-            .eq("status", currentStatus)
-            .select("id")
-            .maybeSingle();
 
-        if (error) {
-            setError(error.message);
-        } else if (!data) {
-            setError("The reservation status has changed. Please refresh the page.");
+        if (newStatus === "approved") {
+            // This database RPC atomically countersigns the agreement and approves the booking.
+            const { error } = await supabase.rpc("owner_sign_and_approve_reservation", {
+                p_reservation_id: id,
+            });
+
+            if (error) {
+                setError(error.message);
+            } else {
+                setRequests((prev) =>
+                    prev.map((r) => r.id === id ? { ...r, status: "approved" } : r)
+                );
+            }
         } else {
-            setRequests((prev) =>
-                prev.map((r) => r.id === id ? { ...r, status: newStatus } : r)
-            );
+            const { data, error } = await supabase
+                .from("reservations")
+                .update({ status: newStatus, updated_at: new Date().toISOString() })
+                .eq("id", id)
+                .eq("status", currentStatus)
+                .select("id")
+                .maybeSingle();
+
+            if (error) {
+                setError(error.message);
+            } else if (!data) {
+                setError("The reservation status has changed. Please refresh the page.");
+            } else {
+                setRequests((prev) =>
+                    prev.map((r) => r.id === id ? { ...r, status: newStatus } : r)
+                );
+            }
         }
 
         setLoading(null);
@@ -151,6 +168,8 @@ export default function RequestsList({ requests: initial }: { requests: Request[
                             </p>
                         </div>
 
+                        <RentalEvidencePanel reservationId={r.id} role="owner" status={r.status} />
+
                         <div className="mt-4 flex flex-wrap gap-2">
                             {r.status === "pending" && (
                                 <>
@@ -159,7 +178,7 @@ export default function RequestsList({ requests: initial }: { requests: Request[
                                         onClick={() => updateStatus(r.id, "pending", "approved")}
                                         className="rounded-lg bg-green-700 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50"
                                     >
-                                        {loading === r.id ? "Please wait..." : "Approve"}
+                                        {loading === r.id ? "Please wait..." : "Sign & Approve"}
                                     </button>
                                     <button
                                         disabled={loading === r.id}
