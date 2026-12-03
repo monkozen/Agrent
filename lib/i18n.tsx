@@ -47,6 +47,26 @@ const fil: Record<string, string> = {
   "Active listings": "Mga aktibong listahan", "Equipment by": "Kagamitan ni", "No active listings right now.": "Walang aktibong listahan ngayon.",
   "Contact details are shared only after a rental is approved.": "Ibinabahagi lamang ang contact details kapag naaprubahan na ang renta.",
   "Equipment Owner profile": "Profile ng May-ari", "Back to equipment": "Bumalik sa kagamitan", "Posted by": "Inilista ni",
+  // Notifications
+  "Request sent successfully": "Matagumpay na naipadala ang kahilingan",
+  "The owner will review your request. You can track it in My Rentals.": "Susuriin ng may-ari ang iyong kahilingan. Masusubaybayan mo ito sa Aking mga Renta.",
+  "View My Rentals": "Tingnan ang Aking mga Renta", "Close": "Isara",
+  // Admin rental reports
+  "Rental Reports": "Mga Ulat sa Renta", "All rentals on the platform.": "Lahat ng renta sa platform.",
+  "Total rentals": "Kabuuang renta", "Active rentals": "Mga aktibong renta", "Completed value": "Halaga ng natapos na renta",
+  "Search equipment, farmer or owner": "Maghanap ng kagamitan, magsasaka o may-ari", "No rentals found.": "Walang nahanap na renta.",
+  "Show more": "Magpakita pa", "Owner": "May-ari", "Dates": "Petsa", "Total": "Kabuuan", "Status": "Katayuan",
+  // Admin rental monitoring
+  "Keep an eye on rentals that are still in progress.": "Subaybayan ang mga rentang kasalukuyang isinasagawa.",
+  "Needs attention": "Kailangan ng aksyon", "Active now": "Aktibo ngayon", "Starting soon": "Magsisimula na",
+  "Live rentals": "Mga kasalukuyang renta", "All live": "Lahat ng kasalukuyan", "Note": "Tala",
+  "Nothing needs attention right now.": "Walang kailangang aksyunan ngayon.",
+  "No rentals are in progress right now.": "Walang rentang isinasagawa ngayon.",
+  "No rentals are starting soon.": "Walang rentang malapit nang magsimula.",
+  "No live rentals.": "Walang kasalukuyang renta.",
+  "Overdue": "Lampas na sa takdang oras", "Waiting": "Naghihintay", "Start date passed": "Lampas na ang petsa ng simula",
+  "Ends today": "Magtatapos ngayon", "Ends in": "Magtatapos sa", "Starts today": "Magsisimula ngayon", "Starts in": "Magsisimula sa",
+  "Awaiting owner": "Naghihintay sa may-ari", "day": "araw",
   // Loading
   "Loading...": "Naglo-load...", "Loading equipment...": "Naglo-load ng kagamitan...",
 };

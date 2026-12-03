@@ -7,6 +7,8 @@ import Navbar from "@/components/Navbar";
 import { createClient } from "@/lib/supabase/server";
 import { connection } from "next/server";
 import BookingForm from "./booking/BookingForm";
+import { PublicPageSkeleton } from "@/components/Skeleton";
+import { T } from "@/lib/i18n";
 
 async function EquipmentDetailContent({
   params,
@@ -155,7 +157,8 @@ async function EquipmentDetailContent({
             {item.name}
           </h1>
           <p className="mt-2 text-sm text-gray-500">
-            Posted by: <span className="font-semibold text-gray-800">{ownerName}</span>
+            <T k="Posted by" />:{" "}
+            <Link href={`/owners/${item.owner_id}`} className="font-semibold text-green-700 hover:underline">{ownerName}</Link>
           </p>
         </div>
 
@@ -205,7 +208,7 @@ export default function EquipmentDetailPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense fallback={<p>Loading equipment details...</p>}>
+    <Suspense fallback={<PublicPageSkeleton variant="detail" />}>
       <EquipmentDetailContent params={params} />
     </Suspense>
   );

@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import Navbar from "@/components/Navbar";
 import EquipmentCard from "@/components/EquipmentCard";
+import { CardGridSkeleton } from "@/components/Skeleton";
 import { createClient } from "@/lib/supabase/client";
 import { Equipment } from "@/types/equipment";
 
@@ -189,6 +190,7 @@ export default function EquipmentListPage() {
             description: item.description ?? "",
             imageUrl: imageMap.get(item.id),
             ownerName: ownerMap.get(item.owner_id) ?? "Unknown Owner",
+    ownerId: item.owner_id,
           }));
 
         if (!active) return;
@@ -333,9 +335,10 @@ export default function EquipmentListPage() {
           </h1>
 
           {loading ? (
-            <p className="mt-4 text-sm text-gray-500">
-              Loading equipment...
-            </p>
+            <div className="mt-4" aria-busy="true">
+              <span role="status" className="sr-only">Loading equipment...</span>
+              <CardGridSkeleton count={6} />
+            </div>
           ) : error ? (
             <p className="mt-4 rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
               {error}

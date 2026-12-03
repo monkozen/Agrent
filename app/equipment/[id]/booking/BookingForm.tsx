@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { useToast } from "@/components/Toast";
 
 const AGREEMENT_VERSION = "v1.0";
 
@@ -27,6 +28,7 @@ export default function BookingForm({
     const [accepted, setAccepted] = useState(false);
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState("");
+    const toast = useToast();
 
     const days =
         startDate && endDate && endDate >= startDate
@@ -98,7 +100,13 @@ export default function BookingForm({
                 "Could not submit your request. The equipment may no longer be available. Please try again."
             );
         } else {
-            setMessage("Rental request submitted successfully!");
+            setMessage("");
+            toast({
+                title: "Request sent successfully",
+                description: "The owner will review your request. You can track it in My Rentals.",
+                href: "/dashboard/farmer/rentals",
+                actionLabel: "View My Rentals",
+            });
             setStartDate("");
             setEndDate("");
             setStartTime("");
