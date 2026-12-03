@@ -1,8 +1,9 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { notifyRental } from "@/lib/rentals/notify";
 
 const AGREEMENT_VERSION = "v1.0";
 
@@ -27,6 +28,24 @@ export default function BookingForm({
     const [accepted, setAccepted] = useState(false);
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState("");
+    const [messageKind, setMessageKind] = useState<"success" | "error" | "warning">("error");
+    const [hasActiveRequest, setHasActiveRequest] = useState(false);
+    const [checkingExisting, setCheckingExisting] = useState(true);
+
+    useEffect(() => {
+        let active = true;
+        const checkExistingRequest = async () => {
+            const supabase = createClient();
+            const { data: auth } = await supabase.auth.getUser();
+            if (!auth.user) { if (active) setCheckingExisting(false); return; }
+            const { data } = await supabase.from("reservations").select("id")
+                .eq("renter_id", auth.user.id).eq("equipment_id", equipmentId)
+                .in("status", ["pending", "approved", "ongoing"]).limit(1);
+            if (active) { setHasActiveRequest(Boolean(data?.length)); setCheckingExisting(false); }
+        };
+        void checkExistingRequest();
+        return () => { active = false; };
+    }, [equipmentId]);
 
     const days =
         startDate && endDate && endDate >= startDate
@@ -48,6 +67,13 @@ export default function BookingForm({
     const submitBooking = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setMessage("");
+        setMessageKind("error");
+
+        if (hasActiveRequest) {
+            setMessageKind("warning");
+            setMessage("You already have an active rental request for this equipment. Check My Rentals instead of submitting another request.");
+            return;
+        }
 
         if (!days || !startTime || !endTime) {
             setMessage("Please provide valid rental dates and times.");
@@ -76,7 +102,18 @@ export default function BookingForm({
             return;
         }
 
-        const { error } = await supabase.rpc("create_rental_request", {
+        const { data: existing } = await supabase.from("reservations").select("id")
+            .eq("renter_id", userData.user.id).eq("equipment_id", equipmentId)
+            .in("status", ["pending", "approved", "ongoing"]).limit(1);
+        if (existing?.length) {
+            setHasActiveRequest(true);
+            setMessageKind("warning");
+            setMessage("You already have an active rental request for this equipment. Check My Rentals instead of submitting another request.");
+            setLoading(false);
+            return;
+        }
+
+        const { data: reservationId, error } = await supabase.rpc("create_rental_request", {
             p_equipment_id: equipmentId,
             p_start_date: startDate,
             p_end_date: endDate,
@@ -89,11 +126,17 @@ export default function BookingForm({
 
         if (error) {
             console.error("Booking error:", error.message);
+            setMessageKind("error");
             setMessage(
-                "Could not submit your request. The equipment may no longer be available. Please try again."
+                error?.message?.toLowerCase().includes("already have an active request")
+                    ? "You already have an active rental request for this equipment. Check My Rentals instead."
+                    : "Could not submit your request. The equipment may no longer be available. Please try again."
             );
         } else {
-            setMessage("Rental request submitted successfully!");
+            if (reservationId) void notifyRental(reservationId, "request_submitted");
+            setMessageKind("success");
+            setMessage("Rental request submitted successfully! You can track its status under My Rentals.");
+            setHasActiveRequest(true);
             setStartDate("");
             setEndDate("");
             setStartTime("");
@@ -185,6 +228,7 @@ export default function BookingForm({
                         <p>Location: {location}</p>
                         <p>Duration: {days || 0} day(s)</p>
                         <p>Daily rate: {peso(dailyRate)}</p>
+                        <p>Payment: Cash paid directly to the equipment owner</p>
                         <div className="border-t border-gray-200 pt-2">
                             <p className="text-base font-bold text-green-800">
                                 Estimated total: {peso(total)}
@@ -204,7 +248,8 @@ export default function BookingForm({
                         <li>Pre-existing defects and ordinary wear are not automatically chargeable. Responsibility for damage depends on evidence and its cause.</li>
                         <li>Return the equipment at the agreed date and time. Extensions require the owner's prior approval.</li>
                         <li>Any deposit or late fee must be separately disclosed and agreed before signing.</li>
-                        <li>Both parties should document condition and accessories at handover and return.</li>
+                        <li>Both parties must meet in person, inspect the equipment, and sign the printed handover and return receipt.</li>
+                        <li>Payment is cash paid directly to the equipment owner. AgRent does not collect or verify payment.</li>
                         <li>Changes to the signed agreement require a new version accepted by both parties.</li>
                     </ul>
 
@@ -221,18 +266,25 @@ export default function BookingForm({
                     </label>
                 </div>
 
+                {hasActiveRequest && !message && (
+                    <div className="rounded-xl border-2 border-amber-300 bg-amber-50 p-4 text-amber-950" role="status">
+                        <p className="text-base font-extrabold">ACTIVE REQUEST ALREADY EXISTS</p>
+                        <p className="mt-1 text-sm">You already requested this equipment. Open My Rentals to check its status. You cannot submit another request for the same listing while this one is active.</p>
+                    </div>
+                )}
                 {message && (
-                    <p className="text-sm text-red-600" role="status">
-                        {message}
-                    </p>
+                    <div role="status" aria-live="polite" className={`rounded-xl border-2 p-4 ${messageKind === "success" ? "border-green-300 bg-green-50 text-green-950" : messageKind === "warning" ? "border-amber-300 bg-amber-50 text-amber-950" : "border-red-200 bg-red-50 text-red-900"}`}>
+                        <p className="text-base font-extrabold uppercase tracking-wide">{messageKind === "success" ? "RENTAL REQUEST SUBMITTED" : messageKind === "warning" ? "REQUEST ALREADY EXISTS" : "UNABLE TO SUBMIT REQUEST"}</p>
+                        <p className="mt-1 text-sm font-medium leading-6">{message}</p>
+                    </div>
                 )}
 
                 <button
                     type="submit"
-                    disabled={loading || !accepted}
+                    disabled={loading || !accepted || hasActiveRequest || checkingExisting}
                     className="w-full rounded-lg bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                    {loading ? "Submitting..." : "Submit Rental Request"}
+                    {checkingExisting ? "Checking existing requests..." : loading ? "Submitting..." : hasActiveRequest ? "Active Request Exists" : "Submit Rental Request"}
                 </button>
             </form>
         </section>

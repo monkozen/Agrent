@@ -206,7 +206,7 @@ export default function DashboardLayout({
         </span>
 
         <span className="text-2xl font-extrabold tracking-tight text-white">
-          Agrent
+          AgRent
         </span>
       </Link>
 

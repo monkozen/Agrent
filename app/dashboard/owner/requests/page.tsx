@@ -20,6 +20,7 @@ async function OwnerRequestsContent() {
       agreement_version, agreement_accepted_at,
       id, status, start_date, end_date, estimated_total,
       renter_note, owner_response_note,
+      rental_inspections(inspection_type,renter_acknowledged_at,owner_acknowledged_at),
       equipment!inner(name, owner_id),
       renter:profiles!reservations_farmer_id_fkey(full_name)
     `)
@@ -43,6 +44,8 @@ async function OwnerRequestsContent() {
     endDate: r.end_date,
     total: Number(r.estimated_total),
     note: r.renter_note ?? "",
+    handoverConfirmed: (r.rental_inspections ?? []).some((i) => i.inspection_type === "handover" && i.renter_acknowledged_at && i.owner_acknowledged_at),
+    returnConfirmed: (r.rental_inspections ?? []).some((i) => i.inspection_type === "return" && i.renter_acknowledged_at && i.owner_acknowledged_at),
   }));
 
   const count = (status: string) =>

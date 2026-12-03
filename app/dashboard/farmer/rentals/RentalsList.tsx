@@ -6,6 +6,8 @@ import Link from "next/link";
 import { MapPin } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import RentalEvidencePanel from "@/components/RentalEvidencePanel";
+import ActionDialog from "@/components/ActionDialog";
+import { notifyRental } from "@/lib/rentals/notify";
 
 type Rental = {
     id: string;
@@ -18,6 +20,7 @@ type Rental = {
     equipmentId: string;
     name: string;
     place: string;
+    rejectionReason: string;
 };
 
 const tabs = ["all", "pending", "approved", "ongoing", "completed", "rejected", "cancelled"];
@@ -45,6 +48,7 @@ export default function RentalsList({ rentals: initial }: { rentals: Rental[] })
     const [tab, setTab] = useState("all");
     const [loading, setLoading] = useState<string | null>(null);
     const [error, setError] = useState("");
+    const [cancelId, setCancelId] = useState<string | null>(null);
 
     const count = (status: string) =>
         status === "all"
@@ -72,6 +76,7 @@ export default function RentalsList({ rentals: initial }: { rentals: Rental[] })
         } else if (!data) {
             setError("Cancellation failed. The reservation may no longer be pending.");
         } else {
+            void notifyRental(id, "cancelled");
             setRentals((prev) =>
                 prev.map((r) => r.id === id ? { ...r, status: "cancelled" } : r)
             );
@@ -127,6 +132,7 @@ export default function RentalsList({ rentals: initial }: { rentals: Rental[] })
                             <p className="mt-1 text-sm text-gray-700">
                                 {formatDate(r.startDate)} – {formatDate(r.endDate)} ({r.days} days)
                             </p>
+                            {r.status === "rejected" && r.rejectionReason && <p className="mt-2 rounded-lg bg-red-50 p-2 text-sm text-red-700">Reason: {r.rejectionReason}</p>}
                         </div>
 
                         <div className="text-right">
@@ -149,7 +155,7 @@ export default function RentalsList({ rentals: initial }: { rentals: Rental[] })
                             {r.status === "pending" && (
                                 <button
                                     disabled={loading === r.id}
-                                    onClick={() => cancel(r.id)}
+                                    onClick={() => setCancelId(r.id)}
                                     className="rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-red-600 disabled:opacity-50"
                                 >
                                     {loading === r.id ? "Cancelling..." : "Cancel"}
@@ -159,6 +165,16 @@ export default function RentalsList({ rentals: initial }: { rentals: Rental[] })
                     </article>
                 ))}
             </div>
+            <ActionDialog
+                open={Boolean(cancelId)}
+                title="Cancel this rental request?"
+                description="This will cancel the pending request. You can submit a new request later if the equipment is still available."
+                confirmLabel="Yes, cancel request"
+                danger
+                busy={Boolean(cancelId && loading === cancelId)}
+                onCancel={() => setCancelId(null)}
+                onConfirm={() => { if (cancelId) void cancel(cancelId).then(() => setCancelId(null)); }}
+            />
         </>
     );
 }

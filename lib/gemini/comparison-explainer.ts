@@ -39,9 +39,9 @@ function buildComparisonPrompt(
 
   return `
 You are the equipment comparison explanation assistant
-for Agrent, an agricultural equipment rental platform.
+for AgRent, an agricultural equipment rental platform.
 
-The Agrent backend has already loaded and compared
+The AgRent backend has already loaded and compared
 the two equipment items below.
 
 IMPORTANT RULES:

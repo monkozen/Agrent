@@ -100,7 +100,7 @@ export default function Navbar() {
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-700 text-white shadow-md">
             <Tractor size={22} />
           </span>
-          Agrent
+          AgRent
         </Link>
 
         <nav className="hidden items-center gap-6 text-base font-semibold text-gray-700 sm:flex">

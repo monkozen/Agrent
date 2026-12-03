@@ -4,6 +4,8 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import RentalEvidencePanel from "@/components/RentalEvidencePanel";
+import ActionDialog from "@/components/ActionDialog";
+import { notifyRental } from "@/lib/rentals/notify";
 
 type Request = {
     id: string;
@@ -20,6 +22,8 @@ type Request = {
     note: string;
     agreementVersion: string | null;
     agreementAcceptedAt: string | null;
+    handoverConfirmed: boolean;
+    returnConfirmed: boolean;
 };
 
 const tabs = ["all", "pending", "approved", "ongoing", "completed", "rejected"] as const;
@@ -51,6 +55,7 @@ export default function RequestsList({ requests: initial }: { requests: Request[
     const [tab, setTab] = useState<(typeof tabs)[number]>("all");
     const [loading, setLoading] = useState<string | null>(null);
     const [error, setError] = useState("");
+    const [dialog, setDialog] = useState<{ id: string; currentStatus: string; newStatus: "rejected" | "ongoing" | "completed"; reason: string } | null>(null);
 
     const count = (s: string) =>
         s === "all" ? requests.length : requests.filter((r) => r.status.toLowerCase() === s).length;
@@ -58,8 +63,10 @@ export default function RequestsList({ requests: initial }: { requests: Request[
     const updateStatus = async (
         id: string,
         currentStatus: string,
-        newStatus: "approved" | "rejected" | "ongoing" | "completed"
+        newStatus: "approved" | "rejected" | "ongoing" | "completed",
+        rejectionReason?: string
     ) => {
+        if (newStatus === "rejected" && !(rejectionReason ?? "").trim()) { setError("Please provide a short rejection reason."); return; }
         setLoading(id);
         setError("");
 
@@ -74,6 +81,7 @@ export default function RequestsList({ requests: initial }: { requests: Request[
             if (error) {
                 setError(error.message);
             } else {
+                void notifyRental(id, "approved");
                 setRequests((prev) =>
                     prev.map((r) => r.id === id ? { ...r, status: "approved" } : r)
                 );
@@ -81,7 +89,7 @@ export default function RequestsList({ requests: initial }: { requests: Request[
         } else {
             const { data, error } = await supabase
                 .from("reservations")
-                .update({ status: newStatus, updated_at: new Date().toISOString() })
+                .update({ status: newStatus, updated_at: new Date().toISOString(), ...(newStatus === "rejected" ? { owner_response_note: rejectionReason!.trim() } : {}) })
                 .eq("id", id)
                 .eq("status", currentStatus)
                 .select("id")
@@ -92,6 +100,8 @@ export default function RequestsList({ requests: initial }: { requests: Request[
             } else if (!data) {
                 setError("The reservation status has changed. Please refresh the page.");
             } else {
+                if (newStatus === "rejected") void notifyRental(id, "rejected");
+                if (newStatus === "completed") void notifyRental(id, "completed");
                 setRequests((prev) =>
                     prev.map((r) => r.id === id ? { ...r, status: newStatus } : r)
                 );
@@ -168,7 +178,12 @@ export default function RequestsList({ requests: initial }: { requests: Request[
                             </p>
                         </div>
 
-                        <RentalEvidencePanel reservationId={r.id} role="owner" status={r.status} />
+                        <RentalEvidencePanel
+                            reservationId={r.id}
+                            role="owner"
+                            status={r.status}
+                            onProgressChange={(type, confirmed) => setRequests((prev) => prev.map((item) => item.id === r.id ? (type === "handover" ? { ...item, handoverConfirmed: confirmed } : { ...item, returnConfirmed: confirmed }) : item))}
+                        />
 
                         <div className="mt-4 flex flex-wrap gap-2">
                             {r.status === "pending" && (
@@ -182,7 +197,7 @@ export default function RequestsList({ requests: initial }: { requests: Request[
                                     </button>
                                     <button
                                         disabled={loading === r.id}
-                                        onClick={() => updateStatus(r.id, "pending", "rejected")}
+                                        onClick={() => setDialog({ id: r.id, currentStatus: "pending", newStatus: "rejected", reason: "" })}
                                         className="rounded-lg border border-red-300 px-5 py-2 text-sm font-semibold text-red-600 disabled:opacity-50"
                                     >
                                         Reject
@@ -192,27 +207,47 @@ export default function RequestsList({ requests: initial }: { requests: Request[
 
                             {r.status === "approved" && (
                                 <button
-                                    disabled={loading === r.id}
-                                    onClick={() => updateStatus(r.id, "approved", "ongoing")}
+                                    disabled={loading === r.id || !r.handoverConfirmed}
+                                    onClick={() => setDialog({ id: r.id, currentStatus: "approved", newStatus: "ongoing", reason: "" })}
                                     className="rounded-lg bg-blue-700 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50"
                                 >
-                                    {loading === r.id ? "Please wait..." : "Mark as Ongoing"}
+                                    {loading === r.id ? "Please wait..." : r.handoverConfirmed ? "Start Rental" : "Waiting for Both Handover Confirmations"}
                                 </button>
                             )}
 
                             {r.status === "ongoing" && (
                                 <button
-                                    disabled={loading === r.id}
-                                    onClick={() => updateStatus(r.id, "ongoing", "completed")}
+                                    disabled={loading === r.id || !r.returnConfirmed}
+                                    onClick={() => setDialog({ id: r.id, currentStatus: "ongoing", newStatus: "completed", reason: "" })}
                                     className="rounded-lg bg-gray-700 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50"
                                 >
-                                    {loading === r.id ? "Please wait..." : "Mark as Completed"}
+                                    {loading === r.id ? "Please wait..." : r.returnConfirmed ? "Complete Rental" : "Waiting for Both Return Confirmations"}
                                 </button>
                             )}
                         </div>
                     </article>
                 ))}
             </div>
+            <ActionDialog
+                open={Boolean(dialog)}
+                title={dialog?.newStatus === "rejected" ? "Reject rental request?" : dialog?.newStatus === "ongoing" ? "Start this rental?" : "Complete this rental?"}
+                description={dialog?.newStatus === "rejected"
+                    ? "Give the farmer a short reason so they understand why the request was not approved."
+                    : dialog?.newStatus === "ongoing"
+                        ? "Confirm that both parties have acknowledged the physical handover and signed the paper receipt."
+                        : "Confirm that both parties have acknowledged the physical return and signed the return section of the paper receipt."}
+                confirmLabel={dialog?.newStatus === "rejected" ? "Reject request" : dialog?.newStatus === "ongoing" ? "Start rental" : "Complete rental"}
+                danger={dialog?.newStatus === "rejected"}
+                busy={Boolean(dialog && loading === dialog.id)}
+                onCancel={() => setDialog(null)}
+                onConfirm={() => {
+                    if (!dialog) return;
+                    const current = dialog;
+                    void updateStatus(current.id, current.currentStatus, current.newStatus, current.reason).then(() => setDialog(null));
+                }}
+            >
+                {dialog?.newStatus === "rejected" && <label className="block text-sm font-medium text-gray-700">Reason<textarea value={dialog.reason} onChange={(event) => setDialog((current) => current ? { ...current, reason: event.target.value } : current)} rows={3} className="mt-2 w-full rounded-lg border border-gray-300 p-3 text-sm" placeholder="Enter the reason for rejection..." /></label>}
+            </ActionDialog>
         </>
     );
 }

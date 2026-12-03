@@ -135,14 +135,14 @@ export default function RegisterPage() {
           className="mb-6 flex items-center justify-center gap-2 text-xl font-bold text-green-800"
         >
           <Tractor className="h-6 w-6" />
-          Agrent
+          AgRent
         </Link>
 
         <h1 className="text-center text-2xl font-semibold text-gray-900">
           Create an Account
         </h1>
         <p className="mt-1 text-center text-sm text-gray-500">
-          Join Agrent today
+          Join AgRent today
         </p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
