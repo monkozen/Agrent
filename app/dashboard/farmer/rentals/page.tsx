@@ -21,14 +21,45 @@ async function FarmerRentalsContent() {
       id, status, start_date, end_date, rental_days, owner_response_note,
       daily_rate, estimated_total, start_time, end_time,
       agreement_version, agreement_accepted_at,
-      equipment!reservations_equipment_id_fkey(id, name, location)
+      equipment!reservations_equipment_id_fkey(id, name, location, owner_id)
     `)
     .eq("renter_id", profile.id)
     .order("created_at", { ascending: false });
 
   if (error) throw error;
 
-  const rentals = (data ?? []).map((r) => ({
+  // Supabase may infer a many-to-one embedded relation as an object rather
+  // than an array. Normalize both shapes before reading equipment fields.
+  const equipmentFor = (reservation: NonNullable<typeof data>[number]) => {
+    const relation = reservation.equipment;
+    return Array.isArray(relation) ? relation[0] ?? null : relation;
+  };
+
+  const ownerIds = [...new Set((data ?? [])
+    .map((r) => equipmentFor(r)?.owner_id)
+    .filter((id): id is string => Boolean(id)))];
+  const ownerProfiles = await Promise.all(ownerIds.map(async (ownerId) => {
+    // The RPC only returns contact fields when the signed-in farmer is allowed
+    // to see this owner's details for an approved rental.
+    const { data: rows } = await supabase.rpc("get_public_owner_profile", { p_owner_id: ownerId });
+    const owner = (Array.isArray(rows) ? rows[0] : rows) as {
+      full_name?: string | null;
+      email?: string | null;
+      phone?: string | null;
+    } | null;
+    return [ownerId, {
+      name: owner?.full_name ?? "Equipment Owner",
+      email: owner?.email ?? null,
+      phone: owner?.phone ?? null,
+    }] as const;
+  }));
+  const ownerById = new Map(ownerProfiles);
+
+  const rentals = (data ?? []).map((r) => {
+    const equipment = equipmentFor(r);
+    const ownerId = equipment?.owner_id ?? "";
+    const owner = ownerById.get(ownerId);
+    return {
     startTime: r.start_time,
     endTime: r.end_time,
     agreementVersion: r.agreement_version,
@@ -40,11 +71,16 @@ async function FarmerRentalsContent() {
     days: r.rental_days,
     rate: Number(r.daily_rate),
     total: Number(r.estimated_total),
-    equipmentId: r.equipment?.[0]?.id ?? "",
-    name: r.equipment?.[0]?.name ?? "Equipment",
-    place: r.equipment?.[0]?.location ?? "Location unavailable",
+    equipmentId: equipment?.id ?? "",
+    ownerId,
+    ownerName: owner?.name ?? "Equipment Owner",
+    ownerEmail: owner?.email ?? null,
+    ownerPhone: owner?.phone ?? null,
+    name: equipment?.name ?? "Equipment",
+    place: equipment?.location ?? "Location unavailable",
     rejectionReason: r.owner_response_note ?? "",
-  }));
+  };
+  });
 
   const count = (status: string) =>
     rentals.filter((r) => r.status === status).length;

@@ -1,4 +1,5 @@
 import EquipmentImageGallery from "@/components/EquipmentImageGallery";
+import EquipmentFavoriteButton from "@/components/EquipmentFavoriteButton";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -156,10 +157,13 @@ async function EquipmentDetailContent({
           <h1 className="text-xl font-bold text-gray-900">
             {item.name}
           </h1>
-          <p className="mt-2 text-sm text-gray-500">
-            <T k="Posted by" />:{" "}
-            <Link href={`/owners/${item.owner_id}`} className="font-semibold text-green-700 hover:underline">{ownerName}</Link>
-          </p>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-gray-500">
+              <T k="Posted by" />:{" "}
+              <Link href={`/owners/${item.owner_id}`} className="font-semibold text-green-700 hover:underline">{ownerName}</Link>
+            </p>
+            <EquipmentFavoriteButton equipmentId={item.id} variant="inline" />
+          </div>
         </div>
 
         {/* Specifications */}

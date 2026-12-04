@@ -180,6 +180,7 @@ export default function RentalEvidencePanel({
       <p className="text-xs font-bold uppercase tracking-wider opacity-80"><T k="Current rental status" /></p>
       <p className="mt-1 text-lg font-extrabold tracking-wide"><T k={statusTitle[status] ?? status.toUpperCase()} /></p>
     </div>
+
     <div className="rounded-xl border border-gray-200 p-4">
       <h3 className="font-semibold text-gray-900"><T k="Rental progress" /></h3>
       <ol className="mt-3 grid gap-2 sm:grid-cols-3">

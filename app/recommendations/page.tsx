@@ -327,15 +327,37 @@ export default function RecommendationsPage() {
 
         <div aria-live="polite" className="min-w-0">
           {loading ? (
-            <div className="rounded-xl border border-gray-200 bg-white p-10 text-center shadow-sm">
-              <Loader2 className="mx-auto h-8 w-8 animate-spin text-green-700" />
-              <h2 className="mt-3 font-semibold text-gray-900">
-                Finding suitable equipment
-              </h2>
-              <p className="mt-1 text-sm text-gray-500">
-                Checking available listings against your requirements.
-              </p>
-            </div>
+            <section role="status" aria-label="Loading recommendations" className="space-y-4">
+              <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+                <div className="flex items-center gap-3">
+                  <div className="h-10 w-10 animate-pulse rounded-lg bg-green-100" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-4 w-2/3 animate-pulse rounded bg-gray-200" />
+                    <div className="h-3 w-1/2 animate-pulse rounded bg-gray-100" />
+                  </div>
+                </div>
+                <p className="mt-4 text-sm font-medium text-green-800">Finding suitable equipment…</p>
+                <p className="mt-1 text-xs text-gray-500">Checking available listings against your requirements.</p>
+              </div>
+              {[0, 1, 2].map((item) => (
+                <article key={item} className="animate-pulse rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+                  <div className="flex gap-4">
+                    <div className="h-20 w-20 shrink-0 rounded-lg bg-gray-200" />
+                    <div className="min-w-0 flex-1 space-y-3">
+                      <div className="h-4 w-3/4 rounded bg-gray-200" />
+                      <div className="h-3 w-1/2 rounded bg-gray-100" />
+                      <div className="h-4 w-1/3 rounded bg-green-100" />
+                      <div className="h-3 w-2/3 rounded bg-gray-100" />
+                    </div>
+                    <div className="h-8 w-12 rounded bg-green-100" />
+                  </div>
+                  <div className="mt-5 space-y-2 border-t border-gray-100 pt-4">
+                    <div className="h-3 w-full rounded bg-gray-100" />
+                    <div className="h-3 w-4/5 rounded bg-gray-100" />
+                  </div>
+                </article>
+              ))}
+            </section>
           ) : result === null ? (
             <div className="rounded-xl border border-dashed border-gray-300 bg-white p-10 text-center text-sm text-gray-500">
               <Sparkles className="mx-auto mb-3 h-8 w-8 text-green-600" />

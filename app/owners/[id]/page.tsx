@@ -20,6 +20,8 @@ async function OwnerProfileContent({ params }: { params: Promise<{ id: string }>
   // Public fields only. get_public_owner_profile is optional (see supabase/get_public_owner_profile.sql).
   const { data: profileData } = await supabase.rpc("get_public_owner_profile", { p_owner_id: id });
   const profile = (Array.isArray(profileData) ? profileData[0] : profileData) as PublicOwner | null | undefined;
+  const { data: contactRows } = await supabase.rpc("get_approved_owner_contact", { p_owner_id: id });
+  const approvedContact = (Array.isArray(contactRows) ? contactRows[0] : contactRows) as { full_name: string | null; email: string | null; phone: string | null } | null;
 
   let fullName = profile?.full_name ?? null;
   if (!fullName) {
@@ -106,9 +108,19 @@ async function OwnerProfileContent({ params }: { params: Promise<{ id: string }>
               <p className="text-xs font-semibold text-green-800"><T k="Active listings" /></p>
             </div>
           </div>
-          <p className="flex items-center gap-2 border-t border-gray-100 bg-gray-50 px-6 py-3 text-sm text-gray-600">
-            <ShieldCheck size={16} className="text-green-700" /> <T k="Contact details are shared only after a rental is approved." />
-          </p>
+          <div className="border-t border-gray-100 bg-gray-50 px-6 py-3 text-sm text-gray-600">
+            {approvedContact && (approvedContact.email || approvedContact.phone) ? (
+              <div className="space-y-1">
+                <p className="flex items-center gap-2 font-semibold text-green-800"><ShieldCheck size={16} /> Contact details available for your approved rental</p>
+                <div className="flex flex-wrap gap-x-5 gap-y-1">
+                  {approvedContact.email && <a className="font-medium text-green-700 hover:underline" href={`mailto:${approvedContact.email}`}>{approvedContact.email}</a>}
+                  {approvedContact.phone && <a className="font-medium text-green-700 hover:underline" href={`tel:${approvedContact.phone}`}>{approvedContact.phone}</a>}
+                </div>
+              </div>
+            ) : (
+              <p className="flex items-center gap-2"><ShieldCheck size={16} className="text-green-700" /> <T k="Contact details are shared only after a rental is approved." /></p>
+            )}
+          </div>
         </section>
 
         <h2 className="mb-4 mt-8 text-xl font-bold text-gray-900"><T k="Equipment by" /> {fullName}</h2>

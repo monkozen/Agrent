@@ -14,4 +14,5 @@ export type Equipment = {
   description: string;
   imageUrl?: string;
   ownerName?: string;
+  ownerId?: string;
 };
