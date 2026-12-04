@@ -132,8 +132,9 @@ async function FarmerDashboardContent() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard
             label="Active Rentals"
-            value={approved.length}
+            value={approved.length + rentals.filter((r) => r.status?.toLowerCase() === "ongoing").length}
             icon={<CalendarCheck size={20} />}
+            href="/dashboard/farmer/rentals?status=active"
           />
 
           <StatCard
@@ -141,6 +142,7 @@ async function FarmerDashboardContent() {
             value={pending.length}
             icon={<Clock size={20} />}
             tone="blue"
+            href="/dashboard/farmer/rentals?status=pending"
           />
 
           <StatCard
@@ -148,6 +150,7 @@ async function FarmerDashboardContent() {
             value={completed.length}
             icon={<CheckCircle2 size={20} />}
             tone="purple"
+            href="/dashboard/farmer/rentals?status=completed"
           />
 
           <StatCard
@@ -155,6 +158,7 @@ async function FarmerDashboardContent() {
             value={formatMoney(completedValue)}
             icon={<Wallet size={20} />}
             tone="amber"
+            href="/dashboard/farmer/rentals?status=completed"
           />
         </div>
 

@@ -205,9 +205,15 @@ export default function ComparePage() {
         <h2 className="mb-4 text-base font-semibold text-gray-900"><T k="Select equipment" /></h2>
 
         {loadingEquipment ? (
-          <div className="flex items-center gap-2 py-4 text-sm text-gray-500" role="status">
-            <Loader2 className="h-4 w-4 animate-spin" />
-            <T k="Loading available equipment..." />
+          <div role="status" aria-label="Loading available equipment" className="grid gap-4 sm:grid-cols-2">
+            {[0, 1].map((item) => (
+              <div key={item} className="animate-pulse rounded-lg border border-gray-200 bg-gray-50 p-4">
+                <div className="mb-3 h-3 w-24 rounded bg-gray-200" />
+                <div className="h-11 w-full rounded-lg bg-gray-200" />
+              </div>
+            ))}
+            <div className="h-11 w-32 animate-pulse rounded-lg bg-green-100 sm:col-span-2" />
+            <p className="text-xs text-gray-500 sm:col-span-2"><T k="Loading available equipment..." /></p>
           </div>
         ) : equipmentList.length < 2 ? (
           <p className="text-sm text-gray-600">
@@ -296,7 +302,39 @@ export default function ComparePage() {
         )}
       </section>
 
-      {result ? (
+      {loadingComparison ? (
+        <section role="status" aria-label="Comparing equipment" className="mt-6 space-y-6">
+          <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+            <div className="grid grid-cols-3 gap-4 border-b border-gray-100 bg-gray-50 p-5">
+              {[0, 1, 2].map((item) => <div key={item} className="h-4 animate-pulse rounded bg-gray-200" />)}
+            </div>
+            <div className="divide-y divide-gray-100 p-5">
+              {Array.from({ length: 8 }).map((_, item) => (
+                <div key={item} className="grid grid-cols-3 gap-4 py-4">
+                  {[0, 1, 2].map((cell) => <div key={cell} className={`h-3 animate-pulse rounded bg-gray-100 ${cell === 0 ? "w-3/4" : "w-full"}`} />)}
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {[0, 1, 2, 3].map((item) => (
+              <div key={item} className="animate-pulse rounded-xl border border-gray-200 bg-white p-5">
+                <div className="h-3 w-1/2 rounded bg-gray-200" />
+                <div className="mt-3 h-4 w-4/5 rounded bg-gray-100" />
+              </div>
+            ))}
+          </div>
+          <div className="animate-pulse rounded-xl border border-green-100 bg-green-50 p-6">
+            <div className="h-4 w-40 rounded bg-green-100" />
+            <div className="mt-4 space-y-2">
+              <div className="h-3 w-full rounded bg-green-100" />
+              <div className="h-3 w-5/6 rounded bg-green-100" />
+              <div className="h-3 w-2/3 rounded bg-green-100" />
+            </div>
+          </div>
+          <p className="text-center text-sm text-gray-500">Comparing equipment and preparing insights…</p>
+        </section>
+      ) : result ? (
         <div className="mt-6 space-y-6">
           <section className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
             <table className="w-full min-w-[580px] text-sm">
