@@ -5,7 +5,7 @@ import { T } from "@/lib/i18n";
 const tr = (v: ReactNode) => (typeof v === "string" ? <T k={v} /> : v);
 import { ArrowRight } from "lucide-react";
 
-/* Welcome banner with a green gradient */
+
 export function Banner({ title, subtitle, children }: { title: ReactNode; subtitle: string; children?: ReactNode }) {
   return (
     <div className="relative overflow-hidden rounded-3xl p-7 text-white shadow-lg sm:p-9" style={{ background: "linear-gradient(120deg, #14532d 0%, #15803d 55%, #65a30d 130%)" }}>
