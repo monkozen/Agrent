@@ -94,7 +94,7 @@ export default function RentalsList({ rentals: initial }: { rentals: Rental[] })
                             : "border border-gray-300 bg-white text-gray-700"
                             }`}
                     >
-                        {tr(t === "all" ? t("All") : t.charAt(0).toUpperCase() + t.slice(1))} ({count(t)})
+                        {tr(t === "all" ? "All" : t.charAt(0).toUpperCase() + t.slice(1))} ({count(t)})
                     </button>
                 ))}
             </div>
@@ -127,7 +127,7 @@ export default function RentalsList({ rentals: initial }: { rentals: Rental[] })
                         </div>
 
                         <div className="text-right">
-                            <p className="text-xs text-gray-500">{tr(t("Estimated total"))}</p>
+                            <p className="text-xs text-gray-500">{tr("Estimated total")}</p>
                             <p className="text-xl font-bold text-green-800">{peso(r.total)}</p>
                         </div>
 
@@ -139,7 +139,7 @@ export default function RentalsList({ rentals: initial }: { rentals: Rental[] })
                                     href={`/equipment/${r.equipmentId}`}
                                     className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700"
                                 >
-                                    {tr(t("View"))}
+                                    {tr("View")}
                                 </Link>
                             )}
 
@@ -149,7 +149,7 @@ export default function RentalsList({ rentals: initial }: { rentals: Rental[] })
                                     onClick={() => setCancelId(r.id)}
                                     className="rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-red-600 disabled:opacity-50"
                                 >
-                                    {loading === r.id ? tr(t("Cancelling...")) : tr(t("Cancel"))}
+                                    {loading === r.id ? tr("Cancelling...") : tr("Cancel")}
                                 </button>
                             )}
                         </div>
