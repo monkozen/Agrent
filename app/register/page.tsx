@@ -7,6 +7,7 @@ import { Tractor, UserRound, Wrench, Eye, EyeOff } from "lucide-react";
 import { Turnstile } from "@marsidev/react-turnstile";
 import type { TurnstileInstance } from "@marsidev/react-turnstile";
 import { createClient } from "@/lib/supabase/client";
+import { T, useLang } from "@/lib/i18n";
 
 const input =
   "w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm !text-gray-900 placeholder:text-gray-400 outline-none focus:border-green-600 focus:ring-2 focus:ring-green-600/20";
@@ -16,6 +17,7 @@ const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 type Role = "farmer" | "owner";
 
 export default function RegisterPage() {
+  const { t } = useLang();
   const router = useRouter();
   const turnstileRef = useRef<TurnstileInstance | null>(null);
 
@@ -139,15 +141,15 @@ export default function RegisterPage() {
         </Link>
 
         <h1 className="text-center text-2xl font-semibold text-gray-900">
-          Create an Account
+          <T k="Create an Account" />
         </h1>
         <p className="mt-1 text-center text-sm text-gray-500">
-          Join AgRent today
+          <T k="Join AgRent today" />
         </p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
-            <p className="mb-2 text-sm font-medium text-gray-700">I am a</p>
+            <p className="mb-2 text-sm font-medium text-gray-700"><T k="I am a" /></p>
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
@@ -160,10 +162,10 @@ export default function RegisterPage() {
               >
                 <div className="flex items-center gap-2">
                   <UserRound className="h-5 w-5 text-green-700" />
-                  <span className="font-medium text-gray-900">Farmer</span>
+                  <span className="font-medium text-gray-900"><T k="Farmer" /></span>
                 </div>
                 <p className="mt-1 text-xs text-gray-500">
-                  I want to rent equipment
+                  <T k="I want to rent equipment" />
                 </p>
               </button>
 
@@ -179,11 +181,11 @@ export default function RegisterPage() {
                 <div className="flex items-center gap-2">
                   <Wrench className="h-5 w-5 text-green-700" />
                   <span className="font-medium text-gray-900">
-                    Equipment Owner
+                    <T k="Equipment Owner" />
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-gray-500">
-                  I want to list equipment
+                  <T k="I want to list equipment" />
                 </p>
               </button>
             </div>
@@ -191,14 +193,14 @@ export default function RegisterPage() {
 
           <div>
             <label htmlFor="name" className="mb-1 block text-sm font-medium text-gray-700">
-              Full Name
+              <T k="Full Name" />
             </label>
             <input
               id="name"
               name="name"
               type="text"
               className={input}
-              placeholder="Nash Mayuga"
+              placeholder={t("Nash Mayuga")}
               autoComplete="name"
               required
             />
@@ -206,14 +208,14 @@ export default function RegisterPage() {
 
           <div>
             <label htmlFor="email" className="mb-1 block text-sm font-medium text-gray-700">
-              Email
+              <T k="Email" />
             </label>
             <input
               id="email"
               name="email"
               type="email"
               className={input}
-              placeholder="you@example.com"
+              placeholder={t("you@example.com")}
               autoComplete="email"
               required
             />
@@ -221,7 +223,7 @@ export default function RegisterPage() {
 
           <div>
             <label htmlFor="phone" className="mb-1 block text-sm font-medium text-gray-700">
-              Contact Number
+              <T k="Contact Number" />
             </label>
             <input
               id="phone"
@@ -236,14 +238,14 @@ export default function RegisterPage() {
 
           <div>
             <label htmlFor="location" className="mb-1 block text-sm font-medium text-gray-700">
-              Location
+              <T k="Location" />
             </label>
             <input
               id="location"
               name="location"
               type="text"
               className={input}
-              placeholder="Nasugbu, Batangas"
+              placeholder={t("Nasugbu, Batangas")}
               autoComplete="address-level2"
               required
             />
@@ -254,7 +256,7 @@ export default function RegisterPage() {
               htmlFor="password"
               className="mb-1 block text-sm font-medium text-gray-700"
             >
-              Password
+              <T k="Password" />
             </label>
             <div className="relative">
               <input
@@ -262,7 +264,7 @@ export default function RegisterPage() {
                 name="password"
                 type={showPassword ? "text" : "password"}
                 className={`${input} pr-10`}
-                placeholder="At least 8 characters"
+                placeholder={t("At least 8 characters")}
                 autoComplete="new-password"
                 required
                 minLength={8}
@@ -301,25 +303,25 @@ export default function RegisterPage() {
                 onError={() => {
                   setCaptchaToken(null);
                   setError(
-                    "Security verification failed. Please try again."
+                    t("Security verification failed. Please try again.")
                   );
                 }}
               />
             ) : (
               <p role="alert" className="text-sm text-red-600">
-                Security verification is not configured. Please contact support.
+                <T k="Security verification is not configured. Please contact support." />
               </p>
             )}
           </div>
           {error && (
             <p role="alert" className="text-sm text-red-600">
-              {error}
+              <T k={String(error)} />
             </p>
           )}
 
           {success && (
             <p role="status" className="text-sm text-green-700">
-              {success}
+              <T k={String(success)} />
             </p>
           )}
 
@@ -328,17 +330,17 @@ export default function RegisterPage() {
             disabled={loading || !turnstileSiteKey}
             className="w-full rounded-lg bg-green-700 py-2.5 text-sm font-semibold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {loading ? "Creating account…" : "Create Account"}
+            {loading ? t("Creating account…") : t("Create Account")}
           </button>
         </form>
 
         <p className="mt-6 text-center text-sm text-gray-500">
-          Already have an account?{" "}
+          <T k="Already have an account?" />{" "}
           <Link
             href="/login"
             className="font-medium text-green-700 hover:underline"
           >
-            Log in
+            <T k="Log in" />
           </Link>
         </p>
       </div>

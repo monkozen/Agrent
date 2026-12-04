@@ -7,6 +7,7 @@ import DashboardLayout from "@/components/DashboardLayout";
 import { requireRole } from "@/lib/auth/require-role";
 import { createClient } from "@/lib/supabase/server";
 import EditEquipmentForm from "./EditEquipmentForm";
+import { T } from "@/lib/i18n";
 
 type Props = {
   searchParams: Promise<{ id?: string }>;
@@ -75,19 +76,19 @@ async function EditEquipmentContent({ searchParams }: Props) {
       <div className="mx-auto max-w-6xl space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">
-            Edit Equipment
+            <T k="Edit Equipment" />
           </h1>
           <p className="mt-1 text-sm text-gray-500">
-            Correct the issues identified by the administrator.
+            <T k="Correct the issues identified by the administrator." />
           </p>
         </div>
 
         <div className="rounded-lg border border-red-200 bg-red-50 p-4">
           <p className="font-semibold text-red-800">
-            Rejection Reason
+            <T k="Rejection Reason" />
           </p>
           <p className="mt-1 text-sm text-red-700">
-            {equipment.rejection_reason || "No reason provided."}
+            {equipment.rejection_reason || <T k="No reason provided." />}
           </p>
         </div>
 

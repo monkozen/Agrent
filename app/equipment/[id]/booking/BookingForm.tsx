@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { notifyRental } from "@/lib/rentals/notify";
 import { useToast } from "@/components/Toast";
+import { T, useLang } from "@/lib/i18n";
 
 const AGREEMENT_VERSION = "v1.0";
 
@@ -21,6 +22,7 @@ export default function BookingForm({
     location,
     dailyRate,
 }: Props) {
+  const { t } = useLang();
     const [startDate, setStartDate] = useState("");
     const [endDate, setEndDate] = useState("");
     const [startTime, setStartTime] = useState("");
@@ -211,17 +213,17 @@ export default function BookingForm({
     return (
         <section className="mt-8 rounded-xl border border-gray-200 bg-white p-5">
             <h2 className="text-lg font-bold text-gray-900">
-                Request to Rent
+                <T k="Request to Rent" />
             </h2>
 
             <p className="mt-1 text-sm text-gray-500">
-                {peso(dailyRate)} per day
+                {peso(dailyRate)} <T k="per day" />
             </p>
 
             <form onSubmit={submitBooking} className="mt-5 space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
                     <label className="block text-sm font-medium text-gray-700">
-                        Pickup date
+                        <T k="Pickup date" />
                         <input
                             type="date"
                             required
@@ -233,7 +235,7 @@ export default function BookingForm({
                     </label>
 
                     <label className="block text-sm font-medium text-gray-700">
-                        Return date
+                        <T k="Return date" />
                         <input
                             type="date"
                             required
@@ -245,7 +247,7 @@ export default function BookingForm({
                     </label>
 
                     <label className="block text-sm font-medium text-gray-700">
-                        Pickup time
+                        <T k="Pickup time" />
                         <input
                             type="time"
                             required
@@ -256,7 +258,7 @@ export default function BookingForm({
                     </label>
 
                     <label className="block text-sm font-medium text-gray-700">
-                        Return time
+                        <T k="Return time" />
                         <input
                             type="time"
                             required
@@ -268,30 +270,30 @@ export default function BookingForm({
                 </div>
 
                 <label className="block text-sm font-medium text-gray-700">
-                    Note to equipment owner (optional)
+                    <T k="Note to equipment owner (optional)" />
                     <textarea
                         value={note}
                         onChange={(e) => setNote(e.target.value)}
                         rows={3}
                         maxLength={1000}
-                        placeholder="Add any questions or details..."
+                        placeholder={t("Add any questions or details...")}
                         className="mt-1 w-full rounded-lg border border-gray-300 p-3"
                     />
                 </label>
 
                 <div className="rounded-lg bg-gray-50 p-4 text-sm">
                     <h3 className="font-semibold text-gray-900">
-                        Rental Summary
+                        <T k="Rental Summary" />
                     </h3>
                     <div className="mt-3 space-y-2 text-gray-600">
-                        <p>Equipment: <strong>{equipmentName}</strong></p>
-                        <p>Location: {location}</p>
-                        <p>Duration: {days || 0} day(s)</p>
-                        <p>Daily rate: {peso(dailyRate)}</p>
-                        <p>Payment: Cash paid directly to the equipment owner</p>
+                        <p><T k="Equipment:" /> <strong>{equipmentName}</strong></p>
+                        <p><T k="Location:" /> {location}</p>
+                        <p><T k="Duration:" /> {days || 0} <T k="day(s)" /></p>
+                        <p><T k="Daily rate:" /> {peso(dailyRate)}</p>
+                        <p><T k="Payment: Cash paid directly to the equipment owner" /></p>
                         <div className="border-t border-gray-200 pt-2">
                             <p className="text-base font-bold text-green-800">
-                                Estimated total: {peso(total)}
+                                <T k="Estimated total:" /> {peso(total)}
                             </p>
                         </div>
                     </div>
@@ -299,18 +301,18 @@ export default function BookingForm({
 
                 <div className="rounded-lg border border-gray-200 p-4 text-sm text-gray-600">
                     <h3 className="font-semibold text-gray-900">
-                        Rental Agreement — {AGREEMENT_VERSION} (Farmer signature)
+                        <T k="Rental Agreement —" /> {AGREEMENT_VERSION} <T k="(Farmer signature)" />
                     </h3>
                     <ul className="mt-2 list-disc space-y-1 pl-5">
-                        <li>The equipment remains the owner's property and may not be sold, lent, transferred, or subleased.</li>
-                        <li>Use the equipment only for the agreed purpose, follow operating and safety instructions, and do not modify or tamper with it.</li>
-                        <li>Take reasonable care and promptly report faults, accidents, loss, or damage.</li>
-                        <li>Pre-existing defects and ordinary wear are not automatically chargeable. Responsibility for damage depends on evidence and its cause.</li>
-                        <li>Return the equipment at the agreed date and time. Extensions require the owner's prior approval.</li>
-                        <li>Any deposit or late fee must be separately disclosed and agreed before signing.</li>
-                        <li>Both parties must meet in person, inspect the equipment, and sign the printed handover and return receipt.</li>
-                        <li>Payment is cash paid directly to the equipment owner. AgRent does not collect or verify payment.</li>
-                        <li>Changes to the signed agreement require a new version accepted by both parties.</li>
+                        <li><T k="The equipment remains the owner's property and may not be sold, lent, transferred, or subleased." /></li>
+                        <li><T k="Use the equipment only for the agreed purpose, follow operating and safety instructions, and do not modify or tamper with it." /></li>
+                        <li><T k="Take reasonable care and promptly report faults, accidents, loss, or damage." /></li>
+                        <li><T k="Pre-existing defects and ordinary wear are not automatically chargeable. Responsibility for damage depends on evidence and its cause." /></li>
+                        <li><T k="Return the equipment at the agreed date and time. Extensions require the owner's prior approval." /></li>
+                        <li><T k="Any deposit or late fee must be separately disclosed and agreed before signing." /></li>
+                        <li><T k="Both parties must meet in person, inspect the equipment, and sign the printed handover and return receipt." /></li>
+                        <li><T k="Payment is cash paid directly to the equipment owner. AgRent does not collect or verify payment." /></li>
+                        <li><T k="Changes to the signed agreement require a new version accepted by both parties." /></li>
                     </ul>
 
                     <label className="mt-4 flex items-start gap-2">
@@ -321,16 +323,16 @@ export default function BookingForm({
                             className="mt-1"
                         />
                         <span>
-                            I have read these terms and electronically sign this rental request. I understand the owner must countersign before the booking is approved.
+                            <T k="I have read these terms and electronically sign this rental request. I understand the owner must countersign before the booking is approved." />
                         </span>
                     </label>
                 </div>
 
                 {hasActiveRequest && !message && (
                     <div className="rounded-xl border-2 border-amber-300 bg-amber-50 p-4 text-amber-950" role="status">
-                        <p className="text-base font-extrabold">ACTIVE REQUEST ALREADY EXISTS</p>
+                        <p className="text-base font-extrabold"><T k="ACTIVE REQUEST ALREADY EXISTS" /></p>
                         <p className="mt-1 text-sm">
-                            You already requested this equipment. Open My Rentals to check its status. You cannot submit another request for the same listing while this one is active.
+                            <T k="You already requested this equipment. Open My Rentals to check its status. You cannot submit another request for the same listing while this one is active." />
                         </p>
                     </div>
                 )}
@@ -348,12 +350,12 @@ export default function BookingForm({
                     >
                         <p className="text-base font-extrabold uppercase tracking-wide">
                             {messageKind === "success"
-                                ? "RENTAL REQUEST SUBMITTED"
+                                ? t("RENTAL REQUEST SUBMITTED")
                                 : messageKind === "warning"
-                                    ? "REQUEST ALREADY EXISTS"
-                                    : "UNABLE TO SUBMIT REQUEST"}
+                                    ? t("REQUEST ALREADY EXISTS")
+                                    : t("UNABLE TO SUBMIT REQUEST")}
                         </p>
-                        <p className="mt-1 text-sm font-medium leading-6">{message}</p>
+                        <p className="mt-1 text-sm font-medium leading-6"><T k={String(message)} /></p>
                     </div>
                 )}
                 <button
@@ -361,7 +363,7 @@ export default function BookingForm({
                     disabled={loading || !accepted || hasActiveRequest || checkingExisting}
                     className="w-full rounded-lg bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                    {checkingExisting ? "Checking existing requests..." : loading ? "Submitting..." : hasActiveRequest ? "Active Request Exists" : "Submit Rental Request"}
+                    {checkingExisting ? t("Checking existing requests...") : loading ? t("Submitting...") : hasActiveRequest ? t("Active Request Exists") : t("Submit Rental Request")}
                 </button>
             </form>
         </section>

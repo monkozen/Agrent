@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Package, X } from "lucide-react";
+import { T, useLang } from "@/lib/i18n";
 
 type GalleryImage = {
     id?: string;
@@ -15,6 +16,7 @@ type Props = {
 };
 
 export default function EquipmentImageGallery({ images, alt }: Props) {
+  const { t } = useLang();
     const [activeIndex, setActiveIndex] = useState(0);
     const [isViewerOpen, setIsViewerOpen] = useState(false);
 
@@ -74,7 +76,7 @@ export default function EquipmentImageGallery({ images, alt }: Props) {
                     type="button"
                     onClick={() => setIsViewerOpen(true)}
                     className="block w-full cursor-zoom-in overflow-hidden rounded-xl bg-gray-100"
-                    aria-label="View full-size image"
+                    aria-label={t("View full-size image")}
                 >
                     <img
                         src={images[activeIndex].url}
@@ -119,7 +121,7 @@ export default function EquipmentImageGallery({ images, alt }: Props) {
                         type="button"
                         onClick={() => setIsViewerOpen(false)}
                         className="absolute right-4 top-4 z-10 rounded-full bg-white/10 p-3 text-white hover:bg-white/20"
-                        aria-label="Close image viewer"
+                        aria-label={t("Close image viewer")}
                     >
                         <X size={26} />
                     </button>
@@ -133,7 +135,7 @@ export default function EquipmentImageGallery({ images, alt }: Props) {
                                 showPrevious();
                             }}
                             className="absolute left-3 z-10 rounded-full bg-white/10 p-3 text-white hover:bg-white/20 sm:left-6"
-                            aria-label="Previous image"
+                            aria-label={t("Previous image")}
                         >
                             <ChevronLeft size={32} />
                         </button>
@@ -156,7 +158,7 @@ export default function EquipmentImageGallery({ images, alt }: Props) {
                                 showNext();
                             }}
                             className="absolute right-3 z-10 rounded-full bg-white/10 p-3 text-white hover:bg-white/20 sm:right-6"
-                            aria-label="Next image"
+                            aria-label={t("Next image")}
                         >
                             <ChevronRight size={32} />
                         </button>

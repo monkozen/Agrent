@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 import RentalEvidencePanel from "@/components/RentalEvidencePanel";
 import ActionDialog from "@/components/ActionDialog";
 import { notifyRental } from "@/lib/rentals/notify";
-import { useLang } from "@/lib/i18n";
+import { useLang, T } from "@/lib/i18n";
 import StatusTimeline, { StatusPill } from "@/components/StatusTimeline";
 
 type Rental = {
@@ -99,7 +99,7 @@ export default function RentalsList({ rentals: initial }: { rentals: Rental[] })
                 ))}
             </div>
 
-            {error && <p className="mb-4 text-sm text-red-600">{error}</p>}
+            {error && <p className="mb-4 text-sm text-red-600"><T k={String(error)} /></p>}
 
             <div className="space-y-4">
                 {shown.length === 0 && (
@@ -123,7 +123,7 @@ export default function RentalsList({ rentals: initial }: { rentals: Rental[] })
                             <p className="mt-1 text-sm text-gray-700">
                                 {formatDate(r.startDate)} – {formatDate(r.endDate)} ({r.days} {tr("days")})
                             </p>
-                            {r.status === "rejected" && r.rejectionReason && <p className="mt-2 rounded-lg bg-red-50 p-2 text-sm text-red-700">Reason: {r.rejectionReason}</p>}
+                            {r.status === "rejected" && r.rejectionReason && <p className="mt-2 rounded-lg bg-red-50 p-2 text-sm text-red-700"><T k="Reason:" /> {r.rejectionReason}</p>}
                         </div>
 
                         <div className="text-right">

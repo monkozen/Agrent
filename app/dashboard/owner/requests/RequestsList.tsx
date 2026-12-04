@@ -2,10 +2,12 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import RentalEvidencePanel from "@/components/RentalEvidencePanel";
 import ActionDialog from "@/components/ActionDialog";
 import { notifyRental } from "@/lib/rentals/notify";
+import { T, useLang } from "@/lib/i18n";
 
 type Request = {
     id: string;
@@ -51,8 +53,10 @@ const badge: Record<string, string> = {
 };
 
 export default function RequestsList({ requests: initial }: { requests: Request[] }) {
+  const { t } = useLang();
     const [requests, setRequests] = useState(initial);
-    const [tab, setTab] = useState<(typeof tabs)[number]>("all");
+    const statusParam = useSearchParams().get("status") as (typeof tabs)[number] | null;
+    const [tab, setTab] = useState<(typeof tabs)[number]>(statusParam && tabs.includes(statusParam) ? statusParam : "all");
     const [loading, setLoading] = useState<string | null>(null);
     const [error, setError] = useState("");
     const [dialog, setDialog] = useState<{ id: string; currentStatus: string; newStatus: "rejected" | "ongoing" | "completed"; reason: string } | null>(null);
@@ -124,17 +128,17 @@ export default function RequestsList({ requests: initial }: { requests: Request[
                         onClick={() => setTab(t)}
                         className={`rounded-full px-4 py-1.5 text-sm font-medium capitalize ${tab === t ? "bg-green-700 text-white" : "border border-gray-300 bg-white text-gray-700"}`}
                     >
-                        {t} ({count(t)})
+                        <T k={String(t)} /> ({count(t)})
                     </button>
                 ))}
             </div>
 
-            {error && <p className="mb-4 text-sm text-red-600">{error}</p>}
+            {error && <p className="mb-4 text-sm text-red-600"><T k={String(error)} /></p>}
 
             <div className="space-y-4">
                 {shown.length === 0 && (
                     <p className="rounded-xl border border-dashed p-10 text-center text-sm text-gray-500">
-                        No requests here.
+                        <T k="No requests here." />
                     </p>
                 )}
 
@@ -149,32 +153,32 @@ export default function RequestsList({ requests: initial }: { requests: Request[
                                 <p className="text-sm text-gray-500">{r.equipment}</p>
                             </div>
                             <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${badge[r.status.toLowerCase()] ?? "bg-gray-100 text-gray-700"}`}>
-                                {r.status}
+                                <T k={String(r.status)} />
                             </span>
                         </div>
 
                         <div className="mt-4 grid gap-3 rounded-lg bg-gray-50 p-4 text-sm sm:grid-cols-2">
-                            <p><span className="text-gray-500">Pickup:</span> {formatDate(r.startDate)} at {r.startTime?.slice(0, 5) ?? "Not specified"}</p>
-                            <p><span className="text-gray-500">Return:</span> {formatDate(r.endDate)} at {r.endTime?.slice(0, 5) ?? "Not specified"}</p>
-                            <p><span className="text-gray-500">Duration:</span> {r.days} day(s)</p>
-                            <p><span className="text-gray-500">Daily rate:</span> {peso(r.rate)}</p>
+                            <p><span className="text-gray-500"><T k="Pickup:" /></span> {formatDate(r.startDate)} <T k="at" /> {r.startTime?.slice(0, 5) ?? t("Not specified")}</p>
+                            <p><span className="text-gray-500"><T k="Return:" /></span> {formatDate(r.endDate)} <T k="at" /> {r.endTime?.slice(0, 5) ?? t("Not specified")}</p>
+                            <p><span className="text-gray-500"><T k="Duration:" /></span> {r.days} <T k="day(s)" /></p>
+                            <p><span className="text-gray-500"><T k="Daily rate:" /></span> {peso(r.rate)}</p>
                             <p className="font-bold text-green-800 sm:col-span-2">
-                                Estimated total: {peso(r.total)}
+                                <T k="Estimated total:" /> {peso(r.total)}
                             </p>
                         </div>
 
                         {r.note && (
                             <p className="mt-3 rounded-lg bg-gray-50 p-3 text-sm text-gray-600">
-                                Farmer's note: {r.note}
+                                <T k="Farmer's note:" /> {r.note}
                             </p>
                         )}
 
                         <div className="mt-3 text-xs text-gray-500">
-                            <p>Agreement: {r.agreementVersion ?? "Not recorded"}</p>
+                            <p><T k="Agreement:" /> {r.agreementVersion ?? t("Not recorded")}</p>
                             <p>
-                                Accepted: {r.agreementAcceptedAt
+                                <T k="Accepted:" /> {r.agreementAcceptedAt
                                     ? new Date(r.agreementAcceptedAt).toLocaleString("en-PH")
-                                    : "Not recorded"}
+                                    : t("Not recorded")}
                             </p>
                         </div>
 
@@ -193,14 +197,14 @@ export default function RequestsList({ requests: initial }: { requests: Request[
                                         onClick={() => updateStatus(r.id, "pending", "approved")}
                                         className="rounded-lg bg-green-700 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50"
                                     >
-                                        {loading === r.id ? "Please wait..." : "Sign & Approve"}
+                                        {loading === r.id ? t("Please wait...") : t("Sign & Approve")}
                                     </button>
                                     <button
                                         disabled={loading === r.id}
                                         onClick={() => setDialog({ id: r.id, currentStatus: "pending", newStatus: "rejected", reason: "" })}
                                         className="rounded-lg border border-red-300 px-5 py-2 text-sm font-semibold text-red-600 disabled:opacity-50"
                                     >
-                                        Reject
+                                        <T k="Reject" />
                                     </button>
                                 </>
                             )}
@@ -211,7 +215,7 @@ export default function RequestsList({ requests: initial }: { requests: Request[
                                     onClick={() => setDialog({ id: r.id, currentStatus: "approved", newStatus: "ongoing", reason: "" })}
                                     className="rounded-lg bg-blue-700 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50"
                                 >
-                                    {loading === r.id ? "Please wait..." : r.handoverConfirmed ? "Start Rental" : "Waiting for Both Handover Confirmations"}
+                                    {loading === r.id ? t("Please wait...") : r.handoverConfirmed ? t("Start Rental") : t("Waiting for Both Handover Confirmations")}
                                 </button>
                             )}
 
@@ -221,7 +225,7 @@ export default function RequestsList({ requests: initial }: { requests: Request[
                                     onClick={() => setDialog({ id: r.id, currentStatus: "ongoing", newStatus: "completed", reason: "" })}
                                     className="rounded-lg bg-gray-700 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50"
                                 >
-                                    {loading === r.id ? "Please wait..." : r.returnConfirmed ? "Complete Rental" : "Waiting for Both Return Confirmations"}
+                                    {loading === r.id ? t("Please wait...") : r.returnConfirmed ? t("Complete Rental") : t("Waiting for Both Return Confirmations")}
                                 </button>
                             )}
                         </div>
@@ -246,7 +250,7 @@ export default function RequestsList({ requests: initial }: { requests: Request[
                     void updateStatus(current.id, current.currentStatus, current.newStatus, current.reason).then(() => setDialog(null));
                 }}
             >
-                {dialog?.newStatus === "rejected" && <label className="block text-sm font-medium text-gray-700">Reason<textarea value={dialog.reason} onChange={(event) => setDialog((current) => current ? { ...current, reason: event.target.value } : current)} rows={3} className="mt-2 w-full rounded-lg border border-gray-300 p-3 text-sm" placeholder="Enter the reason for rejection..." /></label>}
+                {dialog?.newStatus === "rejected" && <label className="block text-sm font-medium text-gray-700"><T k="Reason" /><textarea value={dialog.reason} onChange={(event) => setDialog((current) => current ? { ...current, reason: event.target.value } : current)} rows={3} className="mt-2 w-full rounded-lg border border-gray-300 p-3 text-sm" placeholder={t("Enter the reason for rejection...")} /></label>}
             </ActionDialog>
         </>
     );

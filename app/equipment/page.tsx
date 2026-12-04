@@ -8,8 +8,10 @@ import EquipmentCard from "@/components/EquipmentCard";
 import { CardGridSkeleton } from "@/components/Skeleton";
 import { createClient } from "@/lib/supabase/client";
 import { Equipment } from "@/types/equipment";
+import { T, useLang } from "@/lib/i18n";
 
 export default function EquipmentListPage() {
+  const { t } = useLang();
   const [equipment, setEquipment] = useState<Equipment[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
   const [search, setSearch] = useState("");
@@ -290,7 +292,7 @@ export default function EquipmentListPage() {
         {/* Filters */}
         <aside className="h-fit space-y-5 rounded-xl border border-gray-200 bg-white p-5">
           <h2 className="font-semibold text-gray-900">
-            Filters
+            <T k="Filters" />
           </h2>
 
           {/* Search */}
@@ -300,15 +302,15 @@ export default function EquipmentListPage() {
             onChange={(event) =>
               setSearch(event.target.value)
             }
-            placeholder="Search equipment..."
-            aria-label="Search equipment"
+            placeholder={t("Search equipment...")}
+            aria-label={t("Search equipment")}
             className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 outline-none focus:border-green-600"
           />
 
           {/* Categories */}
           <div>
             <p className="mb-2 text-sm font-medium text-gray-700">
-              Category
+              <T k="Category" />
             </p>
 
             {categories.map((category) => (
@@ -339,7 +341,7 @@ export default function EquipmentListPage() {
               }
               className="accent-green-700"
             />
-            Available only
+            <T k="Available only" />
           </label>
 
           {/* Clear Filters */}
@@ -348,34 +350,34 @@ export default function EquipmentListPage() {
             onClick={clearFilters}
             className="w-full rounded-lg border border-gray-300 py-2 text-sm text-gray-700 hover:bg-gray-50"
           >
-            Clear
+            <T k="Clear" />
           </button>
         </aside>
 
         {/* Equipment Listings */}
         <section>
           <h1 className="text-2xl font-semibold text-gray-900">
-            Equipment
+            <T k="Equipment" />
           </h1>
 
           {loading ? (
             <div className="mt-4" aria-busy="true">
-              <span role="status" className="sr-only">Loading equipment...</span>
+              <span role="status" className="sr-only"><T k="Loading equipment..." /></span>
               <CardGridSkeleton count={6} />
             </div>
           ) : error ? (
             <p className="mt-4 rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
-              {error}
+              <T k={String(error)} />
             </p>
           ) : (
             <>
               <p className="mb-4 text-sm text-gray-500">
-                Showing {results.length} results
+                <T k="Showing" /> {results.length} <T k="results" />
               </p>
 
               {results.length === 0 ? (
                 <p className="rounded-xl border border-dashed border-gray-300 p-10 text-center text-sm text-gray-500">
-                  No equipment matches your filters.
+                  <T k="No equipment matches your filters." />
                 </p>
               ) : (
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

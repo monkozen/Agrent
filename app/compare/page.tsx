@@ -11,6 +11,7 @@ import {
   Loader2,
   Sparkles,
 } from "lucide-react";
+import { T, useLang } from "@/lib/i18n";
 
 type Equipment = {
   id: string;
@@ -89,6 +90,7 @@ const rows: Array<[string, (equipment: Equipment) => string]> = [
 ];
 
 export default function ComparePage() {
+  const { t } = useLang();
   const [equipmentList, setEquipmentList] = useState<Equipment[]>([]);
   const [equipmentAId, setEquipmentAId] = useState("");
   const [equipmentBId, setEquipmentBId] = useState("");
@@ -194,28 +196,28 @@ export default function ComparePage() {
 
   return (
     <DashboardLayout role="farmer">
-      <h1 className="text-2xl font-semibold text-gray-900">Compare Equipment</h1>
+      <h1 className="text-2xl font-semibold text-gray-900"><T k="Compare Equipment" /></h1>
       <p className="mt-1 text-sm text-gray-500">
-        Select two available listings to compare real rental details and get an AI explanation.
+        <T k="Select two available listings to compare real rental details and get an AI explanation." />
       </p>
 
       <section className="mt-6 rounded-xl border border-gray-200 bg-white p-6">
-        <h2 className="mb-4 text-base font-semibold text-gray-900">Select equipment</h2>
+        <h2 className="mb-4 text-base font-semibold text-gray-900"><T k="Select equipment" /></h2>
 
         {loadingEquipment ? (
           <div className="flex items-center gap-2 py-4 text-sm text-gray-500" role="status">
             <Loader2 className="h-4 w-4 animate-spin" />
-            Loading available equipment...
+            <T k="Loading available equipment..." />
           </div>
         ) : equipmentList.length < 2 ? (
           <p className="text-sm text-gray-600">
-            At least two available equipment listings are needed for comparison.
+            <T k="At least two available equipment listings are needed for comparison." />
           </p>
         ) : (
           <form onSubmit={handleCompare} className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
             <div>
               <label htmlFor="equipmentA" className="mb-1 block text-sm font-medium text-gray-700">
-                Equipment 1
+                <T k="Equipment 1" />
               </label>
               <select
                 id="equipmentA"
@@ -224,7 +226,7 @@ export default function ComparePage() {
                 disabled={loadingComparison}
                 className={selectClass}
               >
-                <option value="">Select equipment</option>
+                <option value="">{t("Select equipment")}</option>
                 {equipmentList.map((equipment) => (
                   <option
                     key={equipment.id}
@@ -239,7 +241,7 @@ export default function ComparePage() {
 
             <div>
               <label htmlFor="equipmentB" className="mb-1 block text-sm font-medium text-gray-700">
-                Equipment 2
+                <T k="Equipment 2" />
               </label>
               <select
                 id="equipmentB"
@@ -248,7 +250,7 @@ export default function ComparePage() {
                 disabled={loadingComparison}
                 className={selectClass}
               >
-                <option value="">Select equipment</option>
+                <option value="">{t("Select equipment")}</option>
                 {equipmentList.map((equipment) => (
                   <option
                     key={equipment.id}
@@ -267,9 +269,9 @@ export default function ComparePage() {
               className="inline-flex items-center justify-center gap-2 rounded-lg bg-green-700 px-6 py-2.5 text-sm font-semibold text-white hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {loadingComparison ? (
-                <><Loader2 className="h-4 w-4 animate-spin" /> Comparing...</>
+                <><Loader2 className="h-4 w-4 animate-spin" /> <T k="Comparing..." /></>
               ) : (
-                <><ArrowRightLeft className="h-4 w-4" /> Compare</>
+                <><ArrowRightLeft className="h-4 w-4" /> <T k="Compare" /></>
               )}
             </button>
           </form>
@@ -282,14 +284,14 @@ export default function ComparePage() {
             disabled={loadingComparison}
             className="mt-3 text-sm font-medium text-gray-600 underline-offset-2 hover:text-gray-900 hover:underline disabled:opacity-50"
           >
-            Reset comparison
+            <T k="Reset comparison" />
           </button>
         )}
 
         {error && (
           <div role="alert" className="mt-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>{error}</span>
+            <span><T k={String(error)} /></span>
           </div>
         )}
       </section>
@@ -300,7 +302,7 @@ export default function ComparePage() {
             <table className="w-full min-w-[580px] text-sm">
               <thead>
                 <tr className="border-b border-gray-100 text-left">
-                  <th scope="col" className="px-5 py-3 font-medium text-gray-500">Comparison Result</th>
+                  <th scope="col" className="px-5 py-3 font-medium text-gray-500"><T k="Comparison Result" /></th>
                   <th scope="col" className="px-5 py-3 font-semibold text-gray-900">
                     {result.comparison.equipmentA.name}
                   </th>
@@ -324,13 +326,13 @@ export default function ComparePage() {
                 href={`/equipment/${result.comparison.equipmentA.id}`}
                 className="font-medium text-green-700 hover:underline"
               >
-                View {result.comparison.equipmentA.name}
+                <T k="View" /> {result.comparison.equipmentA.name}
               </Link>
               <Link
                 href={`/equipment/${result.comparison.equipmentB.id}`}
                 className="font-medium text-green-700 hover:underline"
               >
-                View {result.comparison.equipmentB.name}
+                <T k="View" /> {result.comparison.equipmentB.name}
               </Link>
             </div>
           </section>
@@ -339,7 +341,7 @@ export default function ComparePage() {
 
           <section className="rounded-xl border border-green-200 bg-green-50 p-6">
             <h2 className="flex items-center gap-2 font-semibold text-gray-900">
-              <Sparkles className="h-5 w-5 text-green-700" /> AI Comparison
+              <Sparkles className="h-5 w-5 text-green-700" /> <T k="AI Comparison" />
             </h2>
             {result.ai.available && result.ai.explanation ? (
               <>
@@ -347,13 +349,12 @@ export default function ComparePage() {
                   {result.ai.explanation}
                 </p>
                 {result.ai.model && (
-                  <p className="mt-4 text-xs text-gray-500">Generated using {result.ai.model}</p>
+                  <p className="mt-4 text-xs text-gray-500"><T k="Generated using" /> {result.ai.model}</p>
                 )}
               </>
             ) : (
               <p className="mt-3 text-sm text-gray-600">
-                AI explanation is temporarily unavailable. The comparison table and
-                key differences above are still based on AgRent equipment data.
+                <T k="AI explanation is temporarily unavailable. The comparison table and key differences above are still based on AgRent equipment data." />
               </p>
             )}
           </section>
@@ -361,8 +362,8 @@ export default function ComparePage() {
       ) : !loadingEquipment && !loadingComparison && equipmentList.length >= 2 ? (
         <section className="mt-6 rounded-xl border border-dashed border-gray-300 bg-white p-8 text-center">
           <ArrowRightLeft className="mx-auto h-8 w-8 text-green-700" />
-          <h2 className="mt-3 font-semibold text-gray-900">Your comparison will appear here</h2>
-          <p className="mt-1 text-sm text-gray-500">Choose two listings and select Compare.</p>
+          <h2 className="mt-3 font-semibold text-gray-900"><T k="Your comparison will appear here" /></h2>
+          <p className="mt-1 text-sm text-gray-500"><T k="Choose two listings and select Compare." /></p>
         </section>
       ) : null}
     </DashboardLayout>
@@ -406,7 +407,7 @@ function ComparisonInsights({ comparison }: { comparison: CompareResponse["compa
 
   return (
     <section className="rounded-xl border border-gray-200 bg-white p-6">
-      <h2 className="text-lg font-semibold text-gray-900">Key Differences</h2>
+      <h2 className="text-lg font-semibold text-gray-900"><T k="Key Differences" /></h2>
       <div className="mt-4 grid gap-3 md:grid-cols-2">
         <Insight label="Lower rental price" value={priceInsight} />
         <Insight label="Higher horsepower" value={horsepowerInsight} />
@@ -417,7 +418,7 @@ function ComparisonInsights({ comparison }: { comparison: CompareResponse["compa
       </div>
 
       <h3 className="mt-6 border-t border-gray-100 pt-5 text-sm font-semibold text-gray-900">
-        Unique capabilities
+        <T k="Unique capabilities" />
       </h3>
       <div className="mt-3 grid gap-3 md:grid-cols-2">
         <UniqueCapabilities
@@ -457,19 +458,19 @@ function UniqueCapabilities({
     <div className="rounded-lg border border-gray-200 p-4">
       <p className="font-medium text-gray-900">{name}</p>
       {crops.length === 0 && activities.length === 0 ? (
-        <p className="mt-2 text-sm text-gray-500">No unique crops or activities.</p>
+        <p className="mt-2 text-sm text-gray-500"><T k="No unique crops or activities." /></p>
       ) : (
         <div className="mt-3 space-y-2 text-sm text-gray-600">
           {crops.map((crop) => (
             <p key={`crop-${crop}`} className="flex items-start gap-2">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-green-600" />
-              Crop: {crop}
+              <T k="Crop:" /> {crop}
             </p>
           ))}
           {activities.map((activity) => (
             <p key={`activity-${activity}`} className="flex items-start gap-2">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-green-600" />
-              Activity: {activity}
+              <T k="Activity:" /> {activity}
             </p>
           ))}
         </div>

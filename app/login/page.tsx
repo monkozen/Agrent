@@ -8,10 +8,12 @@ import { Eye, EyeOff, Tractor } from "lucide-react";
 import type { TurnstileInstance } from "@marsidev/react-turnstile";
 import { Turnstile } from "@marsidev/react-turnstile";
 import { createClient } from "@/lib/supabase/client";
+import { T, useLang } from "@/lib/i18n";
 
 const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
 export default function LoginPage() {
+  const { t } = useLang();
   const router = useRouter();
 
   const turnstileRef = useRef<TurnstileInstance>(null);
@@ -144,11 +146,11 @@ export default function LoginPage() {
         </Link>
 
         <h1 className="text-center text-2xl font-semibold text-gray-900">
-          Welcome back
+          <T k="Welcome back" />
         </h1>
 
         <p className="mt-1 text-center text-sm text-gray-500">
-          Log in to your account
+          <T k="Log in to your account" />
         </p>
 
         <form
@@ -161,7 +163,7 @@ export default function LoginPage() {
               htmlFor="email"
               className="mb-1 block text-sm font-medium text-gray-700"
             >
-              Email
+              <T k="Email" />
             </label>
 
             <input
@@ -170,7 +172,7 @@ export default function LoginPage() {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
+              placeholder={t("you@example.com")}
               disabled={loading}
               className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 caret-gray-900 outline-none placeholder:text-gray-300 focus:border-green-600 focus:ring-2 focus:ring-green-600/20 disabled:opacity-60"
             />
@@ -182,14 +184,14 @@ export default function LoginPage() {
                 htmlFor="password"
                 className="text-sm font-medium text-gray-700"
               >
-                Password
+                <T k="Password" />
               </label>
 
               <Link
                 href="/forgot-password"
                 className="text-xs text-green-700 hover:underline"
               >
-                Forgot password?
+                <T k="Forgot password?" />
               </Link>
             </div>
 
@@ -200,7 +202,7 @@ export default function LoginPage() {
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
+                placeholder={t("Enter your password")}
                 disabled={loading}
                 className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 pr-10 text-sm text-gray-900 caret-gray-900 outline-none placeholder:text-gray-300 focus:border-green-600 focus:ring-2 focus:ring-green-600/20 disabled:opacity-60"
               />
@@ -240,21 +242,20 @@ export default function LoginPage() {
                 onError={() => {
                   setCaptchaToken(null);
                   setError(
-                    "Security verification failed. Please try again."
+                    t("Security verification failed. Please try again.")
                   );
                 }}
               />
             ) : (
               <p role="alert" className="text-sm text-red-600">
-                Security verification is not configured. Please contact
-                support.
+                <T k="Security verification is not configured. Please contact support." />
               </p>
             )}
           </div>
 
           {error && (
             <p role="alert" className="text-sm text-red-600">
-              {error}
+              <T k={String(error)} />
             </p>
           )}
 
@@ -263,13 +264,13 @@ export default function LoginPage() {
             disabled={loading || !turnstileSiteKey}
             className="w-full rounded-lg bg-green-700 py-2.5 text-sm font-semibold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {loading ? "Logging in…" : "Log in"}
+            {loading ? t("Logging in…") : t("Log in")}
           </button>
         </form>
 
         <div className="my-5 flex items-center gap-3 text-xs text-gray-400">
           <span className="h-px flex-1 bg-gray-200" />
-          or
+          <T k="or" />
           <span className="h-px flex-1 bg-gray-200" />
         </div>
 
@@ -277,16 +278,16 @@ export default function LoginPage() {
           type="button"
           className="flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
         >
-          Continue with Google
+          <T k="Continue with Google" />
         </button>
 
         <p className="mt-6 text-center text-sm text-gray-500">
-          Don&rsquo;t have an account?{" "}
+          <T k="Don’t have an account?" />{" "}
           <Link
             href="/register"
             className="font-medium text-green-700 hover:underline"
           >
-            Sign up
+            <T k="Sign up" />
           </Link>
         </p>
       </div>

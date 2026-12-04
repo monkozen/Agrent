@@ -13,6 +13,7 @@ import {
 import DashboardLayout from "@/components/DashboardLayout";
 import { requireRole } from "@/lib/auth/require-role";
 import { createClient } from "@/lib/supabase/server";
+import { T } from "@/lib/i18n";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -125,7 +126,7 @@ async function OwnerEquipmentDetails({ params }: Props) {
           className="inline-flex items-center gap-2 text-sm text-green-700 hover:underline"
         >
           <ArrowLeft size={16} />
-          Back to My Equipment
+          <T k="Back to My Equipment" />
         </Link>
 
         {/* Equipment heading */}
@@ -135,7 +136,7 @@ async function OwnerEquipmentDetails({ params }: Props) {
               {equipment.name}
             </h1>
             <p className="mt-1 text-sm text-gray-500">
-              {category?.name ?? "Uncategorized"}
+              {category?.name ?? <T k="Uncategorized" />}
             </p>
 
             <span
@@ -151,7 +152,7 @@ async function OwnerEquipmentDetails({ params }: Props) {
               className="inline-flex items-center gap-2 rounded-lg bg-green-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-green-800"
             >
               <Pencil size={16} />
-              Edit Listing
+              <T k="Edit Listing" />
             </Link>
           )}
         </div>
@@ -171,7 +172,7 @@ async function OwnerEquipmentDetails({ params }: Props) {
         {/* Specifications */}
         <section className="overflow-hidden rounded-xl border border-gray-200 bg-white">
           <h2 className="border-b border-gray-100 px-5 py-4 font-semibold text-gray-900">
-            Specifications
+            <T k="Specifications" />
           </h2>
 
           <dl className="divide-y divide-gray-100">
@@ -182,7 +183,7 @@ async function OwnerEquipmentDetails({ params }: Props) {
               >
                 <dt className="text-gray-500">{label}</dt>
                 <dd className="font-medium text-gray-900">
-                  {value || "Not specified"}
+                  {value || <T k="Not specified" />}
                 </dd>
               </div>
             ))}
@@ -192,7 +193,7 @@ async function OwnerEquipmentDetails({ params }: Props) {
         {/* Supported activities */}
         <section className="rounded-xl border border-gray-200 bg-white p-5">
           <h2 className="font-semibold text-gray-900">
-            Supported Activities
+            <T k="Supported Activities" />
           </h2>
 
           <div className="mt-3 flex flex-wrap gap-2">
@@ -206,7 +207,7 @@ async function OwnerEquipmentDetails({ params }: Props) {
                 </span>
               ))
             ) : (
-              <p className="text-sm text-gray-500">None specified</p>
+              <p className="text-sm text-gray-500"><T k="None specified" /></p>
             )}
           </div>
         </section>
@@ -214,7 +215,7 @@ async function OwnerEquipmentDetails({ params }: Props) {
         {/* Supported crops */}
         <section className="rounded-xl border border-gray-200 bg-white p-5">
           <h2 className="font-semibold text-gray-900">
-            Supported Crops
+            <T k="Supported Crops" />
           </h2>
 
           <div className="mt-3 flex flex-wrap gap-2">
@@ -228,7 +229,7 @@ async function OwnerEquipmentDetails({ params }: Props) {
                 </span>
               ))
             ) : (
-              <p className="text-sm text-gray-500">None specified</p>
+              <p className="text-sm text-gray-500"><T k="None specified" /></p>
             )}
           </div>
         </section>
@@ -236,10 +237,10 @@ async function OwnerEquipmentDetails({ params }: Props) {
         {/* Description */}
         <section className="rounded-xl border border-gray-200 bg-white p-5">
           <h2 className="font-semibold text-gray-900">
-            Description
+            <T k="Description" />
           </h2>
           <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-gray-600">
-            {equipment.description || "No description provided."}
+            {equipment.description || <T k="No description provided." />}
           </p>
         </section>
 

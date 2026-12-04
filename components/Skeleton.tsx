@@ -1,5 +1,6 @@
 import DashboardLayout, { type Role } from "@/components/DashboardLayout";
 import Navbar from "@/components/Navbar";
+import { T } from "@/lib/i18n";
 
 /* Loading placeholders. Use them as <Suspense fallback={...}> or while data is loading. */
 
@@ -10,7 +11,7 @@ export function Skeleton({ className = "" }: { className?: string }) {
 export function HeaderSkeleton() {
   return (
     <div aria-busy="true" className="mb-6 flex items-center gap-4 rounded-2xl border border-gray-200 bg-white p-5">
-      <span role="status" className="sr-only">Loading...</span>
+      <span role="status" className="sr-only"><T k="Loading..." /></span>
       <Skeleton className="h-14 w-14 rounded-2xl" />
       <div className="flex-1 space-y-2"><Skeleton className="h-6 w-48" /><Skeleton className="h-4 w-72 max-w-full" /></div>
     </div>
@@ -68,7 +69,7 @@ export function PublicPageSkeleton({ variant = "grid" }: { variant?: "grid" | "d
     <div className="min-h-screen">
       <Navbar />
       <div aria-busy="true" className="mx-auto max-w-6xl space-y-6 px-4 py-8">
-        <span role="status" className="sr-only">Loading...</span>
+        <span role="status" className="sr-only"><T k="Loading..." /></span>
         <Skeleton className="h-8 w-56" />
         {variant === "grid" ? (
           <CardGridSkeleton count={6} />

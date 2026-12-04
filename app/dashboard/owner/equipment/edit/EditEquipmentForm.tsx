@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { T, useLang } from "@/lib/i18n";
 
 type Category = {
   id: number;
@@ -69,6 +70,7 @@ export default function EditEquipmentForm({
   existingImages,
   imageUrls,
 }: Props) {
+  const { t } = useLang();
   const supabase = createClient();
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -370,7 +372,7 @@ export default function EditEquipmentForm({
     <form onSubmit={handleSubmit} className="mt-6 grid gap-6 lg:grid-cols-[1fr_2fr]">
       <section className="h-fit rounded-xl border border-gray-200 bg-white p-5">
         <h2 className="mb-3 font-semibold text-gray-900">
-          Equipment Images *
+          <T k="Equipment Images *" />
         </h2>
 
         <div className="space-y-3">
@@ -383,7 +385,7 @@ export default function EditEquipmentForm({
                 {imageUrls[image.id] && (
                   <img
                     src={imageUrls[image.id]}
-                    alt="Existing equipment"
+                    alt={t("Existing equipment")}
                     className="h-full w-full object-cover"
                   />
                 )}
@@ -391,7 +393,7 @@ export default function EditEquipmentForm({
 
               <div className="p-2">
                 <p className="text-xs text-gray-500">
-                  {image.is_primary ? "Primary image" : "Equipment image"}
+                  {image.is_primary ? t("Primary image") : t("Equipment image")}
                 </p>
 
                 {removedImageIds.includes(image.id) ? (
@@ -404,7 +406,7 @@ export default function EditEquipmentForm({
                     }
                     className="mt-2 text-xs font-medium text-green-700"
                   >
-                    Keep image
+                    <T k="Keep image" />
                   </button>
                 ) : (
                   <button
@@ -412,7 +414,7 @@ export default function EditEquipmentForm({
                     onClick={() => removeExistingImage(image.id)}
                     className="mt-2 text-xs font-medium text-red-600"
                   >
-                    Remove image
+                    <T k="Remove image" />
                   </button>
                 )}
               </div>
@@ -443,7 +445,7 @@ export default function EditEquipmentForm({
                   onClick={() => removeNewImage(index)}
                   className="mt-2 text-xs font-medium text-red-600"
                 >
-                  Remove image
+                  <T k="Remove image" />
                 </button>
               </div>
             </div>
@@ -461,7 +463,7 @@ export default function EditEquipmentForm({
             className="block w-full text-sm text-gray-600"
           />
           <p className="mt-2 text-xs text-gray-500">
-            Up to {MAX_IMAGES} total images. JPEG or PNG, maximum 5 MB each.
+            <T k="Up to" /> {MAX_IMAGES} <T k="total images. JPEG or PNG, maximum 5 MB each." />
             {` ${Math.max(0, remainingImages - newImages.length)} more can be added.`}
           </p>
         </div>
@@ -469,11 +471,11 @@ export default function EditEquipmentForm({
 
       <section className="space-y-4 rounded-xl border border-gray-200 bg-white p-5">
         <h2 className="font-semibold text-gray-900">
-          Equipment Information
+          <T k="Equipment Information" />
         </h2>
 
         <p className="text-xs text-gray-500">
-          Update the details based on the administrator's feedback.
+          <T k="Update the details based on the administrator's feedback." />
         </p>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -493,7 +495,7 @@ export default function EditEquipmentForm({
               onChange={(e) => setCategoryId(e.target.value)}
               className={input}
             >
-              <option value="">Select category</option>
+              <option value="">{t("Select category")}</option>
               {categories.map((category) => (
                 <option key={category.id} value={category.id}>
                   {category.name}
@@ -556,11 +558,11 @@ export default function EditEquipmentForm({
               onChange={(e) => setCondition(e.target.value)}
               className={input}
             >
-              <option value="">Select condition</option>
-              <option value="Excellent">Excellent</option>
-              <option value="Good">Good</option>
-              <option value="Fair">Fair</option>
-              <option value="Poor">Poor</option>
+              <option value="">{t("Select condition")}</option>
+              <option value="Excellent">{t("Excellent")}</option>
+              <option value="Good">{t("Good")}</option>
+              <option value="Fair">{t("Fair")}</option>
+              <option value="Poor">{t("Poor")}</option>
             </select>
           </Field>
         </div>
@@ -570,10 +572,10 @@ export default function EditEquipmentForm({
             value={activities}
             onChange={(e) => setActivities(e.target.value)}
             className={input}
-            placeholder="Land Preparation, Planting, Harvesting"
+            placeholder={t("Land Preparation, Planting, Harvesting")}
           />
           <p className="mt-1 text-xs text-gray-500">
-            Separate multiple activities with commas.
+            <T k="Separate multiple activities with commas." />
           </p>
         </Field>
 
@@ -582,10 +584,10 @@ export default function EditEquipmentForm({
             value={crops}
             onChange={(e) => setCrops(e.target.value)}
             className={input}
-            placeholder="Rice, Corn, Vegetables"
+            placeholder={t("Rice, Corn, Vegetables")}
           />
           <p className="mt-1 text-xs text-gray-500">
-            Separate multiple crops with commas.
+            <T k="Separate multiple crops with commas." />
           </p>
         </Field>
 
@@ -610,13 +612,13 @@ export default function EditEquipmentForm({
 
         {error && (
           <p role="alert" className="text-sm text-red-600">
-            {error}
+            <T k={String(error)} />
           </p>
         )}
 
         {warning && (
           <p role="alert" className="text-sm text-amber-700">
-            {warning}
+            <T k={String(warning)} />
           </p>
         )}
 
@@ -626,7 +628,7 @@ export default function EditEquipmentForm({
             onClick={() => router.back()}
             className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm text-gray-700 hover:bg-gray-50"
           >
-            Cancel
+            <T k="Cancel" />
           </button>
 
           <button
@@ -634,7 +636,7 @@ export default function EditEquipmentForm({
             disabled={saving || categories.length === 0}
             className="rounded-lg bg-green-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-800 disabled:opacity-50"
           >
-            {saving ? "Resubmitting..." : "Resubmit for Approval"}
+            {saving ? t("Resubmitting...") : t("Resubmit for Approval")}
           </button>
         </div>
       </section>

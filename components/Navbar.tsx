@@ -12,7 +12,7 @@ import {
   LayoutDashboard,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { useLang } from "@/lib/i18n";
+import { useLang, T } from "@/lib/i18n";
 import LanguageToggle from "@/components/LanguageToggle";
 
 type UserProfile = {
@@ -113,7 +113,7 @@ function NavbarContent() {
         <nav className="hidden items-center gap-6 text-base font-semibold text-gray-700 sm:flex">
           <Link href="/" className={navClass("/")}>{t("Home")}</Link>
           <Link href="/equipment" className={navClass("/equipment")}>{t("Equipment")}</Link>
-          <Link href="/recommendations" className={navClass("/recommendations")}>{t("AI Recommendation")}</Link>
+          <Link href="/about" className={navClass("/about")}>{t("About")}</Link>
 
           {!loading && profile && (
             <Link
