@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowRight,
   CalendarCheck,
@@ -67,8 +68,15 @@ export default function Home() {
 
           <div className="relative">
             <div className="rounded-3xl border border-green-100 bg-white p-6 shadow-xl">
-              <div className="equipment-image-placeholder flex h-56 items-center justify-center rounded-2xl text-green-800">
-                <Tractor size={72} className="relative z-10" />
+              <div className="relative h-56 overflow-hidden rounded-2xl sm:h-72">
+                <Image
+                  src="/hero.png"
+                  alt="Tractor spraying a green farm field at sunset"
+                  fill
+                  priority
+                  sizes="(min-width: 1024px) 480px, 100vw"
+                  className="object-cover"
+                />
               </div>
               <div className="mt-5 grid grid-cols-3 gap-3 text-center">
                 {["Tractors", "Harvesters", "Sprayers"].map((c) => (
