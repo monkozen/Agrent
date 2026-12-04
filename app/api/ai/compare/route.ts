@@ -1,65 +1,76 @@
+
 import { NextResponse } from "next/server";
 
 import { getAvailableAIEquipment } from "@/lib/gemini/equipment-service";
 import { compareEquipmentFacts } from "@/lib/gemini/comparison";
-import { generateComparisonExplanation} from "@/lib/gemini/comparison-explainer";
-
-type CompareRequest = {
-  equipmentAId?: string;
-  equipmentBId?: string;
-};
+import { generateComparisonExplanation } from "@/lib/gemini/comparison-explainer";
+import { requireApiRole } from "@/lib/auth/require-api-role";
+import { enforceRateLimit } from "@/lib/security/rate-limit";
+import { readJsonBody } from "@/lib/security/request-body";
+import { validateComparisonInput } from "@/lib/security/ai-validation";
 
 export async function POST(request: Request) {
   try {
-    const body =
-      (await request.json()) as CompareRequest;
+    // Authentication and authorization
+    const authorization = await requireApiRole([
+      "farmer",
+      "owner",
+    ]);
 
-    const equipmentAId =
-      body.equipmentAId?.trim();
+    if (!authorization.ok) {
+      return authorization.response;
+    }
 
-    const equipmentBId =
-      body.equipmentBId?.trim();
+    // Persistent rate limiting
+    const rateLimit = await enforceRateLimit(
+      authorization.userId,
+      "ai_compare"
+    );
 
-    if (!equipmentAId || !equipmentBId) {
+    if (!rateLimit.allowed) {
+      return rateLimit.response;
+    }
+
+    // Request body protection
+    const body = await readJsonBody(request);
+
+    if (!body.ok) {
+      return body.response;
+    }
+
+    // Runtime input validation
+    const validation = validateComparisonInput(body.data);
+
+    if (!validation.ok) {
       return NextResponse.json(
         {
-          error:
-            "Please select two equipment items to compare.",
+          success: false,
+          error: validation.error,
         },
         { status: 400 }
       );
     }
 
-    if (equipmentAId === equipmentBId) {
-      return NextResponse.json(
-        {
-          error:
-            "Please select two different equipment items.",
-        },
-        { status: 400 }
-      );
-    }
+    const { equipmentAId, equipmentBId } = validation.data;
 
-    // This function already loads only
-    // status = available equipment.
+    // Only load equipment with available status.
     const availableEquipment =
       await getAvailableAIEquipment();
 
-    const equipmentA =
-      availableEquipment.find(
-        (equipment) =>
-          equipment.id === equipmentAId
-      );
+    // Verify that both equipment items exist
+    // and are currently available.
+    const equipmentA = availableEquipment.find(
+      (equipment) => equipment.id === equipmentAId
+    );
 
-    const equipmentB =
-      availableEquipment.find(
-        (equipment) =>
-          equipment.id === equipmentBId
-      );
+    const equipmentB = availableEquipment.find(
+      (equipment) => equipment.id === equipmentBId
+    );
 
     if (!equipmentA || !equipmentB) {
       return NextResponse.json(
         {
+          success: false,
           error:
             "One or both selected equipment items are unavailable or do not exist.",
         },
@@ -67,60 +78,57 @@ export async function POST(request: Request) {
       );
     }
 
-    const comparison =
-      compareEquipmentFacts(
-        equipmentA,
-        equipmentB
-      );
+    // Generate factual equipment comparison
+    const comparison = compareEquipmentFacts(
+      equipmentA,
+      equipmentB
+    );
 
     let aiExplanation: string | null = null;
     let aiModel: string | null = null;
     let aiAvailable = false;
 
+    // Generate AI explanation
     try {
-    const aiResult =
+      const aiResult =
         await generateComparisonExplanation(
-        comparison
+          comparison
         );
 
-    aiExplanation = aiResult.explanation;
-    aiModel = aiResult.model;
-    aiAvailable = true;
+      aiExplanation = aiResult.explanation;
+      aiModel = aiResult.model;
+      aiAvailable = true;
     } catch (error) {
-    console.error(
+      console.error(
         "Gemini comparison explanation failed:",
         error
-    );
+      );
 
-    // Factual comparison must still work
-    // even if Gemini is unavailable.
+      // Factual comparison must still work
+      // even if Gemini is unavailable.
+      aiExplanation = null;
+      aiModel = null;
+      aiAvailable = false;
     }
 
     return NextResponse.json({
-    success: true,
+      success: true,
 
-    comparison,
+      comparison,
 
-    ai: {
+      ai: {
         available: aiAvailable,
         model: aiModel,
         explanation: aiExplanation,
-    },
+      },
     });
-
   } catch (error) {
-    console.error(
-      "Equipment comparison error:",
-      error
-    );
+    console.error("Equipment comparison error:", error);
 
     return NextResponse.json(
       {
         success: false,
-        error:
-          error instanceof Error
-            ? error.message
-            : "Unable to compare equipment.",
+        error: "Unable to compare equipment.",
       },
       { status: 500 }
     );

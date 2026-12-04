@@ -1,38 +1,59 @@
+
 import { NextResponse } from "next/server";
 
 import { getAvailableAIEquipment } from "@/lib/gemini/equipment-service";
 import { rankEquipment } from "@/lib/gemini/recommendation";
-import type { RecommendationInput } from "@/lib/gemini/types";
-
+import { requireApiRole } from "@/lib/auth/require-api-role";
 import { generateRecommendationExplanation } from "@/lib/gemini/recommendation-explainer";
+import { enforceRateLimit } from "@/lib/security/rate-limit";
+import { readJsonBody } from "@/lib/security/request-body";
+import { validateRecommendationInput } from "@/lib/security/ai-validation";
 
 export async function POST(request: Request) {
   try {
-    const input = (await request.json()) as RecommendationInput;
+    // Authentication and authorization
+    const authorization = await requireApiRole([
+      "farmer",
+      "owner",
+    ]);
 
-    const hasCriteria =
-      Boolean(input.crop) ||
-      Boolean(input.activity) ||
-      Boolean(input.category) ||
-      Boolean(input.location) ||
-      (typeof input.maxBudget === "number" &&
-        input.maxBudget > 0) ||
-      (typeof input.minHorsepower === "number" &&
-        input.minHorsepower > 0);
+    if (!authorization.ok) {
+      return authorization.response;
+    }
 
-    if (!hasCriteria) {
+    // Persistent rate limiting
+    const rateLimit = await enforceRateLimit(
+      authorization.userId,
+      "ai_recommendations"
+    );
+
+    if (!rateLimit.allowed) {
+      return rateLimit.response;
+    }
+
+    // Request body protection
+    const body = await readJsonBody(request);
+
+    if (!body.ok) {
+      return body.response;
+    }
+
+    // Runtime input validation
+    const validation = validateRecommendationInput(body.data);
+
+    if (!validation.ok) {
       return NextResponse.json(
-        {
-          error:
-            "Please provide at least one recommendation criterion.",
-        },
+        { error: validation.error },
         { status: 400 }
       );
     }
 
-    const equipment =
-      await getAvailableAIEquipment();
+    const input = validation.data;
 
+    // Retrieve available equipment
+    const equipment = await getAvailableAIEquipment();
+
+    // Rank equipment based on validated criteria
     const recommendations = rankEquipment(
       equipment,
       input,
@@ -43,6 +64,7 @@ export async function POST(request: Request) {
     let aiModel: string | null = null;
     let aiAvailable = false;
 
+    // Generate AI explanation
     if (recommendations.length > 0) {
       try {
         const aiResult =
@@ -60,42 +82,38 @@ export async function POST(request: Request) {
           error
         );
 
-        // Important:
-        // Gemini failure must NOT destroy the real recommendations.
+        // Gemini failure must not destroy
+        // the factual recommendations.
         aiExplanation = null;
         aiModel = null;
         aiAvailable = false;
       }
     }
 
-  return NextResponse.json({
-    totalAvailableEquipment: equipment.length,
+    return NextResponse.json({
+      totalAvailableEquipment: equipment.length,
 
-    recommendationCount:
-      recommendations.length,
+      recommendationCount: recommendations.length,
 
-    recommendations,
+      recommendations,
 
-    message:
-      recommendations.length === 0
-        ? "No available equipment matches all of the requested requirements."
-        : "Matching equipment found.",
+      message:
+        recommendations.length === 0
+          ? "No available equipment matches all of the requested requirements."
+          : "Matching equipment found.",
 
-    ai: {
-      available: aiAvailable,
-      model: aiModel,
-      explanation: aiExplanation,
-    },
-  });
+      ai: {
+        available: aiAvailable,
+        model: aiModel,
+        explanation: aiExplanation,
+      },
+    });
   } catch (error) {
     console.error("Recommendation API error:", error);
 
     return NextResponse.json(
       {
-        error:
-          error instanceof Error
-            ? error.message
-            : "Unable to generate recommendations.",
+        error: "Unable to generate recommendations.",
       },
       { status: 500 }
     );
