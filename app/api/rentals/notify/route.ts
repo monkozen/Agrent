@@ -1,9 +1,9 @@
-
 import { NextResponse } from "next/server";
 
 import { requireApiRole } from "@/lib/auth/require-api-role";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { readJsonBody } from "@/lib/security/request-body";
+import { recordEmailDelivery } from "@/lib/notifications/email-delivery";
 
 const EVENT_TEXT: Record<
   string,
@@ -642,38 +642,82 @@ export async function POST(request: Request) {
       );
     }
 
-    // 13. Deliver the authorized email via Resend
-    const sent = await fetch(
-      "https://api.resend.com/emails",
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${resendKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from,
-          to: deliveryRecipients,
-          subject: template.subject,
-          html,
-        }),
-      }
-    );
+    // 13. Deliver the authorized email via Resend and track the result.
+    let sent: Response;
 
-    if (!sent.ok) {
-      console.warn(
-        "Resend rejected an Agrent notification:",
-        sent.status
+    try {
+      sent = await fetch(
+        "https://api.resend.com/emails",
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${resendKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            from,
+            to: deliveryRecipients,
+            subject: template.subject,
+            html,
+          }),
+          signal: AbortSignal.timeout(15000),
+        }
       );
+    } catch {
+      await recordEmailDelivery({
+        reservationId,
+        event,
+        status: "unknown",
+      });
 
-      // Email notifications are optional.
-      // Provider rejection must not invalidate
-      // a successful rental action.
       return NextResponse.json({
         sent: false,
-        reason: "provider_rejected",
+        reason: "provider_unavailable",
       });
     }
+
+    if (!sent.ok) {
+      const status =
+        sent.status >= 400 &&
+        sent.status < 500 &&
+        sent.status !== 408 &&
+        sent.status !== 409
+          ? "rejected"
+          : "unknown";
+
+      await recordEmailDelivery({
+        reservationId,
+        event,
+        status,
+        httpStatus: sent.status,
+      });
+
+      return NextResponse.json({
+        sent: false,
+        reason:
+          status === "rejected"
+            ? "provider_rejected"
+            : "provider_unavailable",
+      });
+    }
+
+    const providerResult = await sent
+      .json()
+      .catch(() => null);
+
+    const messageId =
+      typeof providerResult?.id === "string" &&
+      providerResult.id.length <= 200
+        ? providerResult.id
+        : null;
+
+    await recordEmailDelivery({
+      reservationId,
+      event,
+      status: "accepted",
+      messageId,
+      httpStatus: sent.status,
+    });
 
     return NextResponse.json({
       sent: true,
