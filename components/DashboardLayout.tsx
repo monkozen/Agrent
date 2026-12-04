@@ -47,7 +47,6 @@ const nav: Record<Role, [string, string, LucideIcon][]> = {
     ["Add Equipment", "/dashboard/owner/equipment/new", PlusCircle],
     ["Rental Requests", "/dashboard/owner/requests", CalendarCheck],
     ["Earnings", "/dashboard/owner/earnings", Wallet],
-    ["Profile", "/dashboard/owner/profile", User],
   ],
   admin: [
     ["Dashboard", "/dashboard/admin", LayoutDashboard],

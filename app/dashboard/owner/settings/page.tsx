@@ -1,116 +1,66 @@
 
-"use client";
-
-import { useState } from "react";
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { Settings } from "lucide-react";
+
 import DashboardLayout from "@/components/DashboardLayout";
 import PageHeader from "@/components/PageHeader";
+import ProfileForm from "@/components/ProfileForm";
 import ChangePasswordForm from "@/components/ChangePasswordForm";
+import { PageSkeleton } from "@/components/Skeleton";
+import { requireRole } from "@/lib/auth/require-role";
 
-type ToggleProps = {
-  label: string;
-  hint: string;
-  on: boolean;
-  onChange: () => void;
-};
+async function OwnerSettingsContent() {
+  await connection();
 
-function Toggle({ label, hint, on, onChange }: ToggleProps) {
+  const profile = await requireRole("owner");
+
   return (
-    <div className="flex items-center justify-between gap-4 py-4">
-      <div>
-        <p className="text-sm font-medium text-gray-900">
-          {label}
-        </p>
+    <DashboardLayout
+      role="owner"
+      userName={profile.full_name?.trim() || "Owner"}
+    >
+      <PageHeader
+        icon={Settings}
+        title="Settings"
+        subtitle="Manage your profile and account security."
+      />
 
-        <p className="text-xs text-gray-500">
-          {hint}
-        </p>
+      <div className="space-y-6">
+        <div>
+          <h2 className="mb-4 text-lg font-semibold text-gray-900">
+            My Profile
+          </h2>
+
+          <ProfileForm
+            role="owner"
+            initialProfile={{
+              id: profile.id,
+              fullName: profile.full_name ?? "",
+              email: profile.email ?? "",
+              phone: profile.phone ?? "",
+              location: profile.location ?? "",
+              avatarUrl: profile.avatar_url ?? "",
+            }}
+          />
+        </div>
+
+        <div>
+          <ChangePasswordForm />
+        </div>
       </div>
-
-      <button
-        type="button"
-        role="switch"
-        aria-checked={on}
-        aria-label={label}
-        onClick={onChange}
-        className={`relative h-6 w-11 shrink-0 rounded-full transition ${
-          on ? "bg-green-700" : "bg-gray-300"
-        }`}
-      >
-        <span
-          className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition ${
-            on ? "left-5" : "left-0.5"
-          }`}
-        />
-      </button>
-    </div>
+    </DashboardLayout>
   );
 }
 
 export default function OwnerSettingsPage() {
-  const [n, setN] = useState({
-    requests: true,
-    messages: true,
-    earnings: false,
-  });
-
   return (
-    <DashboardLayout role="owner">
-      <PageHeader
-        icon={Settings}
-        title="Settings"
-        subtitle="Notifications and account security."
-      />
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Notifications */}
-        <section className="h-fit rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-          <h2 className="font-semibold text-gray-900">
-            Notifications
-          </h2>
-
-          <div className="mt-2 divide-y divide-gray-100">
-            <Toggle
-              label="New rental requests"
-              hint="Tell me when a farmer asks to rent."
-              on={n.requests}
-              onChange={() =>
-                setN((prev) => ({
-                  ...prev,
-                  requests: !prev.requests,
-                }))
-              }
-            />
-
-            <Toggle
-              label="Messages"
-              hint="Tell me when I get a message."
-              on={n.messages}
-              onChange={() =>
-                setN((prev) => ({
-                  ...prev,
-                  messages: !prev.messages,
-                }))
-              }
-            />
-
-            <Toggle
-              label="Earnings summary"
-              hint="Send me a monthly summary."
-              on={n.earnings}
-              onChange={() =>
-                setN((prev) => ({
-                  ...prev,
-                  earnings: !prev.earnings,
-                }))
-              }
-            />
-          </div>
-        </section>
-
-        {/* Change Password */}
-        <ChangePasswordForm />
-      </div>
-    </DashboardLayout>
+    <Suspense
+      fallback={
+        <PageSkeleton role="owner" stats={0} rows={3} />
+      }
+    >
+      <OwnerSettingsContent />
+    </Suspense>
   );
 }
