@@ -1,22 +1,49 @@
-export async function notifyRental(reservationId: string, event: string) {
+export async function notifyRental(
+  reservationId: string,
+  event: string
+): Promise<boolean> {
   try {
-    const response = await fetch("/api/rentals/notify", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ reservationId, event }),
-    });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      console.info("Rental action was saved, but its email notification could not be processed.", result.error ?? response.statusText);
+    const response = await fetch(
+      "/api/rentals/notify",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          reservationId,
+          event,
+        }),
+      }
+    );
+
+    const result = await response
+      .json()
+      .catch(() => null);
+
+    if (
+      response.ok &&
+      result?.sent === true
+    ) {
+      return true;
+    }
+
+    if (
+      result?.reason === "already_attempted"
+    ) {
       return false;
     }
-    if (result.sent === false) {
-      console.info("Rental action was saved. Email delivery is unavailable until a verified sender domain is configured.");
-      return false;
-    }
-    return true;
-  } catch (error) {
-    console.info("Rental action was saved, but email delivery is currently unavailable.", error);
+
+    console.info(
+      "Rental action saved. Email notification was not accepted."
+    );
+
+    return false;
+  } catch {
+    console.info(
+      "Rental action saved. Email service is unavailable."
+    );
+
     return false;
   }
 }
