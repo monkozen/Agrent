@@ -27,7 +27,6 @@ export default function BookingForm({
     const [note, setNote] = useState("");
     const [accepted, setAccepted] = useState(false);
     const [loading, setLoading] = useState(false);
-    const [message, setMessage] = useState("");
     const toast = useToast();
 
     const days =
@@ -49,20 +48,30 @@ export default function BookingForm({
 
     const submitBooking = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        setMessage("");
-
         if (!days || !startTime || !endTime) {
-            setMessage("Please provide valid rental dates and times.");
+            toast({
+                type: "error",
+                title: "Check your dates and times",
+                description: "Please provide valid rental dates and times.",
+            });
             return;
         }
 
         if (startDate === endDate && endTime <= startTime) {
-            setMessage("Return time must be later than pickup time.");
+            toast({
+                type: "error",
+                title: "Check your return time",
+                description: "Return time must be later than pickup time.",
+            });
             return;
         }
 
         if (!accepted) {
-            setMessage("You must accept the rental agreement.");
+            toast({
+                type: "error",
+                title: "Agreement required",
+                description: "You must accept the rental agreement.",
+            });
             return;
         }
 
@@ -73,7 +82,13 @@ export default function BookingForm({
             await supabase.auth.getUser();
 
         if (authError || !userData.user) {
-            setMessage("Please log in before requesting a rental.");
+            toast({
+                type: "error",
+                title: "Please log in first",
+                description: "Please log in before requesting a rental.",
+                href: "/login",
+                actionLabel: "Login",
+            });
             setLoading(false);
             return;
         }
@@ -96,11 +111,13 @@ export default function BookingForm({
 
         if (error) {
             console.error("Booking error:", error.message);
-            setMessage(
-                "Could not submit your request. The equipment may no longer be available. Please try again."
-            );
+            toast({
+                type: "error",
+                title: "Could not submit your request",
+                description:
+                    "The equipment may no longer be available. Please try again.",
+            });
         } else {
-            setMessage("");
             toast({
                 title: "Request sent successfully",
                 description: "The owner will review your request. You can track it in My Rentals.",
@@ -230,12 +247,6 @@ export default function BookingForm({
                         </span>
                     </label>
                 </div>
-
-                {message && (
-                    <p className="text-sm text-red-600" role="status">
-                        {message}
-                    </p>
-                )}
 
                 <button
                     type="submit"

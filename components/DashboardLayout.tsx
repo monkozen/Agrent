@@ -219,7 +219,9 @@ export default function DashboardLayout({
 
       <ul className="flex-1 space-y-1.5">
         {nav[role].map(([label, href, Icon]) => {
-          const active = pathname === href;
+          const active =
+            pathname === href ||
+            (href === "/equipment" && pathname.startsWith("/equipment/"));
 
           return (
             <li key={href}>
