@@ -15,6 +15,9 @@ coverage/
 .env
 .env.*
 !.env.example
+env.local
+env.production
+env.development
 
 # Build output
 dist/
@@ -33,6 +36,7 @@ yarn-error.log*
 .DS_Store
 Thumbs.db
 *.pem
+*.key
 
 # Editor files
 .vscode/

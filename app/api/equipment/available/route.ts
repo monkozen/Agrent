@@ -1,17 +1,26 @@
-import { NextResponse } from "next/server";
-import { connection } from "next/server";
+
+import { NextResponse, connection } from "next/server";
 
 import { getAvailableAIEquipment } from "@/lib/gemini/equipment-service";
+import { requireApiRole } from "@/lib/auth/require-api-role";
 
 export async function GET() {
-  // This endpoint uses the Supabase server client,
-  // which reads request cookies.
-  // Prevent Next.js from trying to execute it during prerendering.
+  // Prevent execution during prerendering because
+  // the Supabase server client reads request cookies.
   await connection();
 
   try {
-    const equipment =
-      await getAvailableAIEquipment();
+    // Authentication and authorization
+    const authorization = await requireApiRole([
+      "farmer",
+      "owner",
+    ]);
+
+    if (!authorization.ok) {
+      return authorization.response;
+    }
+
+    const equipment = await getAvailableAIEquipment();
 
     return NextResponse.json({
       success: true,
@@ -27,10 +36,7 @@ export async function GET() {
     return NextResponse.json(
       {
         success: false,
-        error:
-          error instanceof Error
-            ? error.message
-            : "Unable to load available equipment.",
+        error: "Unable to load available equipment.",
       },
       { status: 500 }
     );
