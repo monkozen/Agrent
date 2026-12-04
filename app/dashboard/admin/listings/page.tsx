@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/Skeleton";
 import ReviewActions from "./ReviewActions";
 import { Suspense } from "react";
 import { connection } from "next/server";
@@ -248,7 +249,7 @@ async function AdminListingsContent() {
 
 export default function AdminListingsPage() {
   return (
-    <Suspense fallback={<p>Loading equipment listings...</p>}>
+    <Suspense fallback={<PageSkeleton role="admin" stats={0} rows={4} />}>
       <AdminListingsContent />
     </Suspense>
   );

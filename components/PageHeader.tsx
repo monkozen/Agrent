@@ -1,7 +1,7 @@
 import { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 
-export default function PageHeader({ icon: Icon, title, subtitle, children }: { icon: LucideIcon; title: string; subtitle: string; children?: ReactNode }) {
+export default function PageHeader({ icon: Icon, title, subtitle, children }: { icon: LucideIcon; title: ReactNode; subtitle: ReactNode; children?: ReactNode }) {
   return (
     <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-gray-200 bg-white p-5" style={{ backgroundImage: "linear-gradient(90deg, #f0fdf4 0%, #ffffff 70%)" }}>
       <div className="flex items-center gap-4">
@@ -23,7 +23,7 @@ const tones = {
   gray: "border-l-stone-400 bg-stone-100 text-stone-800",
 };
 
-export function MiniStat({ label, value, tone = "green" }: { label: string; value: string | number; tone?: keyof typeof tones }) {
+export function MiniStat({ label, value, tone = "green" }: { label: ReactNode; value: string | number; tone?: keyof typeof tones }) {
   return (
     <div className={`rounded-2xl border-l-4 px-5 py-4 ${tones[tone]}`}>
       <p className="text-3xl font-extrabold">{value}</p>

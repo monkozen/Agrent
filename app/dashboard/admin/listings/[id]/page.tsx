@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/Skeleton";
 import EquipmentImageGallery from "@/components/EquipmentImageGallery";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -310,7 +311,7 @@ async function AdminEquipmentDetails({ params }: Props) {
 
 export default function AdminEquipmentDetailsPage(props: Props) {
     return (
-        <Suspense fallback={<p>Loading equipment details...</p>}>
+        <Suspense fallback={<PageSkeleton role="admin" stats={0} rows={2} />}>
             <AdminEquipmentDetails {...props} />
         </Suspense>
     );

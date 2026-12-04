@@ -27,7 +27,7 @@ const tones = {
 
 export function StatCard({
   label, value, icon, trend, tone = "green",
-}: { label: string; value: string | number; icon?: ReactNode; trend?: string; tone?: keyof typeof tones }) {
+}: { label: ReactNode; value: string | number; icon?: ReactNode; trend?: string; tone?: keyof typeof tones }) {
   return (
     <div className={`rounded-2xl border border-l-4 border-gray-200 bg-white p-5 ${tones[tone].edge}`}>
       <div className="flex items-start justify-between gap-3">

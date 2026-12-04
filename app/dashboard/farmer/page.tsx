@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/Skeleton";
 import { connection } from "next/server";
 
 import Link from "next/link";
@@ -295,7 +296,7 @@ async function FarmerDashboardContent() {
 
 export default function FarmerDashboard() {
   return (
-    <Suspense fallback={<p>Loading farmer dashboard...</p>}>
+    <Suspense fallback={<PageSkeleton role="farmer" stats={4} />}>
       <FarmerDashboardContent />
     </Suspense>
   );

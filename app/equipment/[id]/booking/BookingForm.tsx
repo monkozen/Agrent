@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { notifyRental } from "@/lib/rentals/notify";
+import { useToast } from "@/components/Toast";
 
 const AGREEMENT_VERSION = "v1.0";
 
@@ -32,19 +33,39 @@ export default function BookingForm({
     const [hasActiveRequest, setHasActiveRequest] = useState(false);
     const [checkingExisting, setCheckingExisting] = useState(true);
 
+    const toast = useToast();
+
     useEffect(() => {
         let active = true;
+
         const checkExistingRequest = async () => {
             const supabase = createClient();
             const { data: auth } = await supabase.auth.getUser();
-            if (!auth.user) { if (active) setCheckingExisting(false); return; }
-            const { data } = await supabase.from("reservations").select("id")
-                .eq("renter_id", auth.user.id).eq("equipment_id", equipmentId)
-                .in("status", ["pending", "approved", "ongoing"]).limit(1);
-            if (active) { setHasActiveRequest(Boolean(data?.length)); setCheckingExisting(false); }
+
+            if (!auth.user) {
+                if (active) setCheckingExisting(false);
+                return;
+            }
+
+            const { data } = await supabase
+                .from("reservations")
+                .select("id")
+                .eq("renter_id", auth.user.id)
+                .eq("equipment_id", equipmentId)
+                .in("status", ["pending", "approved", "ongoing"])
+                .limit(1);
+
+            if (active) {
+                setHasActiveRequest(Boolean(data?.length));
+                setCheckingExisting(false);
+            }
         };
+
         void checkExistingRequest();
-        return () => { active = false; };
+
+        return () => {
+            active = false;
+        };
     }, [equipmentId]);
 
     const days =
@@ -74,19 +95,30 @@ export default function BookingForm({
             setMessage("You already have an active rental request for this equipment. Check My Rentals instead of submitting another request.");
             return;
         }
-
         if (!days || !startTime || !endTime) {
-            setMessage("Please provide valid rental dates and times.");
+            toast({
+                type: "error",
+                title: "Check your dates and times",
+                description: "Please provide valid rental dates and times.",
+            });
             return;
         }
 
         if (startDate === endDate && endTime <= startTime) {
-            setMessage("Return time must be later than pickup time.");
+            toast({
+                type: "error",
+                title: "Check your return time",
+                description: "Return time must be later than pickup time.",
+            });
             return;
         }
 
         if (!accepted) {
-            setMessage("You must accept the rental agreement.");
+            toast({
+                type: "error",
+                title: "Agreement required",
+                description: "You must accept the rental agreement.",
+            });
             return;
         }
 
@@ -97,7 +129,13 @@ export default function BookingForm({
             await supabase.auth.getUser();
 
         if (authError || !userData.user) {
-            setMessage("Please log in before requesting a rental.");
+            toast({
+                type: "error",
+                title: "Please log in first",
+                description: "Please log in before requesting a rental.",
+                href: "/login",
+                actionLabel: "Login",
+            });
             setLoading(false);
             return;
         }
@@ -126,17 +164,39 @@ export default function BookingForm({
 
         if (error) {
             console.error("Booking error:", error.message);
-            setMessageKind("error");
+
+            const duplicate = error.message?.toLowerCase().includes("already have an active request");
+
+            setMessageKind(duplicate ? "warning" : "error");
             setMessage(
-                error?.message?.toLowerCase().includes("already have an active request")
+                duplicate
                     ? "You already have an active rental request for this equipment. Check My Rentals instead."
                     : "Could not submit your request. The equipment may no longer be available. Please try again."
             );
+
+            if (duplicate) setHasActiveRequest(true);
+
+            toast({
+                type: "error",
+                title: duplicate ? "Request already exists" : "Could not submit your request",
+                description: duplicate
+                    ? "Check My Rentals for your existing request."
+                    : "The equipment may no longer be available. Please try again.",
+            });
         } else {
             if (reservationId) void notifyRental(reservationId, "request_submitted");
+
             setMessageKind("success");
             setMessage("Rental request submitted successfully! You can track its status under My Rentals.");
             setHasActiveRequest(true);
+
+            toast({
+                title: "Request sent successfully",
+                description: "The owner will review your request. You can track it in My Rentals.",
+                href: "/dashboard/farmer/rentals",
+                actionLabel: "View My Rentals",
+            });
+
             setStartDate("");
             setEndDate("");
             setStartTime("");
@@ -269,16 +329,33 @@ export default function BookingForm({
                 {hasActiveRequest && !message && (
                     <div className="rounded-xl border-2 border-amber-300 bg-amber-50 p-4 text-amber-950" role="status">
                         <p className="text-base font-extrabold">ACTIVE REQUEST ALREADY EXISTS</p>
-                        <p className="mt-1 text-sm">You already requested this equipment. Open My Rentals to check its status. You cannot submit another request for the same listing while this one is active.</p>
-                    </div>
-                )}
-                {message && (
-                    <div role="status" aria-live="polite" className={`rounded-xl border-2 p-4 ${messageKind === "success" ? "border-green-300 bg-green-50 text-green-950" : messageKind === "warning" ? "border-amber-300 bg-amber-50 text-amber-950" : "border-red-200 bg-red-50 text-red-900"}`}>
-                        <p className="text-base font-extrabold uppercase tracking-wide">{messageKind === "success" ? "RENTAL REQUEST SUBMITTED" : messageKind === "warning" ? "REQUEST ALREADY EXISTS" : "UNABLE TO SUBMIT REQUEST"}</p>
-                        <p className="mt-1 text-sm font-medium leading-6">{message}</p>
+                        <p className="mt-1 text-sm">
+                            You already requested this equipment. Open My Rentals to check its status. You cannot submit another request for the same listing while this one is active.
+                        </p>
                     </div>
                 )}
 
+                {message && (
+                    <div
+                        role="status"
+                        aria-live="polite"
+                        className={`rounded-xl border-2 p-4 ${messageKind === "success"
+                                ? "border-green-300 bg-green-50 text-green-950"
+                                : messageKind === "warning"
+                                    ? "border-amber-300 bg-amber-50 text-amber-950"
+                                    : "border-red-200 bg-red-50 text-red-900"
+                            }`}
+                    >
+                        <p className="text-base font-extrabold uppercase tracking-wide">
+                            {messageKind === "success"
+                                ? "RENTAL REQUEST SUBMITTED"
+                                : messageKind === "warning"
+                                    ? "REQUEST ALREADY EXISTS"
+                                    : "UNABLE TO SUBMIT REQUEST"}
+                        </p>
+                        <p className="mt-1 text-sm font-medium leading-6">{message}</p>
+                    </div>
+                )}
                 <button
                     type="submit"
                     disabled={loading || !accepted || hasActiveRequest || checkingExisting}

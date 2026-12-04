@@ -4,6 +4,8 @@ import { Suspense } from "react";
 import { CalendarCheck } from "lucide-react";
 import DashboardLayout from "@/components/DashboardLayout";
 import PageHeader, { MiniStat } from "@/components/PageHeader";
+import { T } from "@/lib/i18n";
+import { PageSkeleton } from "@/components/Skeleton";
 import { requireRole } from "@/lib/auth/require-role";
 import { createClient } from "@/lib/supabase/server";
 import RentalsList from "./RentalsList";
@@ -49,12 +51,12 @@ async function FarmerRentalsContent() {
 
   return (
     <DashboardLayout role="farmer" userName={profile.full_name ?? "Farmer"}>
-      <PageHeader icon={CalendarCheck} title="My Rentals" subtitle="Track the equipment you requested and rented." />
+      <PageHeader icon={CalendarCheck} title={<T k="My Rentals" />} subtitle={<T k="Track the equipment you requested and rented." />} />
 
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
-        <MiniStat label="Waiting for owner" value={count("pending")} tone="amber" />
-        <MiniStat label="Approved" value={count("approved")} />
-        <MiniStat label="Completed" value={count("completed")} tone="gray" />
+        <MiniStat label={<T k="Waiting for owner" />} value={count("pending")} tone="amber" />
+        <MiniStat label={<T k="Approved" />} value={count("approved")} />
+        <MiniStat label={<T k="Completed" />} value={count("completed")} tone="gray" />
       </div>
 
       <RentalsList rentals={rentals} />
@@ -64,7 +66,7 @@ async function FarmerRentalsContent() {
 
 export default function FarmerRentalsPage() {
   return (
-    <Suspense fallback={<p>Loading rentals...</p>}>
+    <Suspense fallback={<PageSkeleton role="farmer" stats={3} />}>
       <FarmerRentalsContent />
     </Suspense>
   );

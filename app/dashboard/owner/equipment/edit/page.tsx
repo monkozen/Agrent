@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/Skeleton";
 
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -103,7 +104,7 @@ async function EditEquipmentContent({ searchParams }: Props) {
 
 export default function EditEquipmentPage(props: Props) {
   return (
-    <Suspense fallback={<p>Loading equipment details...</p>}>
+    <Suspense fallback={<PageSkeleton role="owner" stats={0} rows={2} />}>
       <EditEquipmentContent {...props} />
     </Suspense>
   );

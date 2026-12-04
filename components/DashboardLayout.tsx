@@ -1,10 +1,12 @@
 
 "use client";
 
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { useLang } from "@/lib/i18n";
+import LanguageToggle from "@/components/LanguageToggle";
 import type { LucideIcon } from "lucide-react";
 
 import {
@@ -73,12 +75,13 @@ type DashboardLayoutProps = {
   children: ReactNode;
 };
 
-export default function DashboardLayout({
+function DashboardLayoutContent({
   role,
   userName,
   children,
 }: DashboardLayoutProps) {
   const pathname = usePathname();
+  const { t } = useLang();
 
   const [open, setOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] =
@@ -211,12 +214,14 @@ export default function DashboardLayout({
       </Link>
 
       <p className="mb-2 px-3 text-xs font-bold uppercase tracking-widest text-green-200">
-        {roleLabel[role]}
+        {t(roleLabel[role])}
       </p>
 
       <ul className="flex-1 space-y-1.5">
         {nav[role].map(([label, href, Icon]) => {
-          const active = pathname === href;
+          const active =
+            pathname === href ||
+            (href === "/equipment" && pathname.startsWith("/equipment/"));
 
           return (
             <li key={href}>
@@ -233,7 +238,7 @@ export default function DashboardLayout({
                 }`}
               >
                 <Icon size={21} />
-                {label}
+                {t(label)}
               </Link>
             </li>
           );
@@ -289,10 +294,12 @@ export default function DashboardLayout({
             ) : (
               <Menu size={20} />
             )}
-            Menu
+            {t("Menu")}
           </button>
 
           <div className="ml-auto flex items-center gap-3">
+            <LanguageToggle />
+
             {/* Notifications */}
             <button
               type="button"
@@ -344,7 +351,7 @@ export default function DashboardLayout({
                   </p>
 
                   <p className="text-xs text-gray-600">
-                    {roleLabel[role]}
+                    {t(roleLabel[role])}
                   </p>
                 </div>
 
@@ -370,7 +377,7 @@ export default function DashboardLayout({
                     </p>
 
                     <p className="text-xs text-gray-500">
-                      {roleLabel[role]}
+                      {t(roleLabel[role])}
                     </p>
                   </div>
 
@@ -383,7 +390,7 @@ export default function DashboardLayout({
                     className="mt-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
                   >
                     <Settings size={18} />
-                    Settings
+                    {t("Settings")}
                   </Link>
 
                   {/* Logout */}
@@ -396,7 +403,7 @@ export default function DashboardLayout({
                       className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-red-600 transition hover:bg-red-50"
                     >
                       <LogOut size={18} />
-                      Log Out
+                      {t("Log Out")}
                     </button>
                   </form>
                 </div>
@@ -410,5 +417,13 @@ export default function DashboardLayout({
         </main>
       </div>
     </div>
+  );
+}
+
+export default function DashboardLayout(props: DashboardLayoutProps) {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-gray-50" />}>
+      <DashboardLayoutContent {...props} />
+    </Suspense>
   );
 }

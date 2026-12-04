@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/Skeleton";
 import { connection } from "next/server";
 
 import { Suspense } from "react";
@@ -10,7 +11,7 @@ import UsersList from "./UsersList";
 
 export default function AdminUsersPage() {
     return (
-        <Suspense fallback={<div className="p-6">Loading users...</div>}>
+        <Suspense fallback={<PageSkeleton role="admin" stats={0} rows={5} />}>
             <AdminUsersContent />
         </Suspense>
     );
