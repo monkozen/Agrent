@@ -9,7 +9,6 @@ import {
   MapPin,
   Scale,
   Search,
-  Sparkles,
   Wallet,
   Clock,
 } from "lucide-react";
@@ -24,6 +23,7 @@ import {
 } from "@/components/DashboardCard";
 import { requireRole } from "@/lib/auth/require-role";
 import { createClient } from "@/lib/supabase/server";
+import { T } from "@/lib/i18n";
 
 async function FarmerDashboardContent() {
   await connection();
@@ -113,13 +113,7 @@ async function FarmerDashboardContent() {
             href="/equipment"
             className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-green-800 hover:bg-green-50"
           >
-            Browse Equipment
-          </Link>
-          <Link
-            href="/recommendations"
-            className="rounded-lg border border-white/60 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10"
-          >
-            Try AI Recommendation
+            <T k="Browse Equipment" />
           </Link>
         </Banner>
 
@@ -149,18 +143,12 @@ async function FarmerDashboardContent() {
           />
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2">
           <ActionCard
             href="/equipment"
             icon={<Search size={22} />}
             title="Browse Equipment"
             hint="Search and find equipment"
-          />
-          <ActionCard
-            href="/recommendations"
-            icon={<Sparkles size={22} />}
-            title="AI Recommendation"
-            hint="Get AI suggestions"
           />
           <ActionCard
             href="/compare"
@@ -178,7 +166,7 @@ async function FarmerDashboardContent() {
             >
               {rentals.length === 0 ? (
                 <p className="px-5 py-6 text-sm text-gray-500">
-                  You haven't made any rental requests yet.
+                  <T k="You haven't made any rental requests yet." />
                 </p>
               ) : (
                 rentals.slice(0, 5).map((r) => {
@@ -195,7 +183,7 @@ async function FarmerDashboardContent() {
 
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-medium text-gray-900">
-                          {item?.name ?? "Equipment"}
+                          {item?.name ?? <T k="Equipment" />}
                         </p>
                         <p className="text-xs text-gray-500">
                           {formatDate(r.start_date)} –{" "}
@@ -215,27 +203,27 @@ async function FarmerDashboardContent() {
 
           <div className="rounded-xl border border-green-200 bg-green-50 p-5">
             <p className="text-xs font-semibold uppercase tracking-wide text-green-700">
-              Rental Summary
+              <T k="Rental Summary" />
             </p>
 
             <h3 className="mt-2 text-lg font-bold text-gray-900">
-              {rentals.length} Total Requests
+              {rentals.length} <T k="Total Requests" />
             </h3>
 
             <p className="mt-1 text-sm text-gray-600">
-              {pending.length} awaiting approval
+              {pending.length} <T k="awaiting approval" />
             </p>
 
             <p className="mt-1 text-sm text-gray-600">
-              {approved.length} approved
+              {approved.length} <T k="approved" />
             </p>
 
             <p className="mt-1 text-sm text-gray-600">
-              {completed.length} completed
+              {completed.length} <T k="completed" />
             </p>
 
             <div className="mt-4 border-t border-green-200 pt-4 text-sm text-gray-700">
-              Completed rental value
+              <T k="Completed rental value" />
               <span className="float-right font-semibold text-gray-900">
                 {formatMoney(completedValue)}
               </span>
@@ -246,20 +234,20 @@ async function FarmerDashboardContent() {
         <section>
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-semibold text-gray-900">
-              Available Equipment
+              <T k="Available Equipment" />
             </h2>
 
             <Link
               href="/equipment"
               className="flex items-center gap-1 text-sm font-medium text-green-700 hover:underline"
             >
-              See all <ArrowRight size={14} />
+              <T k="See all" /> <ArrowRight size={14} />
             </Link>
           </div>
 
           {suggestions.length === 0 ? (
             <p className="rounded-xl border border-dashed border-gray-300 p-6 text-center text-sm text-gray-500">
-              No available equipment at the moment.
+              <T k="No available equipment at the moment." />
             </p>
           ) : (
             <div className="grid gap-4 sm:grid-cols-3">
@@ -282,7 +270,7 @@ async function FarmerDashboardContent() {
 
                   <p className="mt-2 flex items-center gap-1 text-xs text-gray-500">
                     <MapPin size={12} />
-                    {item.location || "Location unavailable"}
+                    {item.location || <T k="Location unavailable" />}
                   </p>
                 </Link>
               ))}

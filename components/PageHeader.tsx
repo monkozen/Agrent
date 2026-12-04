@@ -1,5 +1,8 @@
 import { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
+import { T } from "@/lib/i18n";
+
+const tr = (v: ReactNode) => (typeof v === "string" ? <T k={v} /> : v);
 
 export default function PageHeader({ icon: Icon, title, subtitle, children }: { icon: LucideIcon; title: ReactNode; subtitle: ReactNode; children?: ReactNode }) {
   return (
@@ -7,8 +10,8 @@ export default function PageHeader({ icon: Icon, title, subtitle, children }: { 
       <div className="flex items-center gap-4">
         <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-green-700 text-white shadow-md"><Icon size={26} /></span>
         <div>
-          <h1 className="text-2xl font-extrabold text-gray-900">{title}</h1>
-          <p className="text-sm text-gray-600">{subtitle}</p>
+          <h1 className="text-2xl font-extrabold text-gray-900">{tr(title)}</h1>
+          <p className="text-sm text-gray-600">{tr(subtitle)}</p>
         </div>
       </div>
       {children}
@@ -27,7 +30,7 @@ export function MiniStat({ label, value, tone = "green" }: { label: ReactNode; v
   return (
     <div className={`rounded-2xl border-l-4 px-5 py-4 ${tones[tone]}`}>
       <p className="text-3xl font-extrabold">{value}</p>
-      <p className="text-sm font-semibold opacity-80">{label}</p>
+      <p className="text-sm font-semibold opacity-80">{tr(label)}</p>
     </div>
   );
 }

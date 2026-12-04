@@ -3,6 +3,7 @@ import Link from "next/link";
 import { MapPin, Package } from "lucide-react";
 import { Equipment } from "@/types/equipment";
 import { peso } from "@/lib/mockEquipment";
+import { T } from "@/lib/i18n";
 
 export default function EquipmentCard({ item }: { item: Equipment }) {
   return (
@@ -24,7 +25,7 @@ export default function EquipmentCard({ item }: { item: Equipment }) {
         )}
 
         <span className="absolute left-3 top-3 z-10 rounded-full bg-white px-3 py-1 text-xs font-bold capitalize text-green-800 shadow">
-          {item.status}
+          <T k={String(item.status)} />
         </span>
       </div>
 
@@ -44,8 +45,8 @@ export default function EquipmentCard({ item }: { item: Equipment }) {
         </p>
 
         <p className="mt-2 text-sm text-gray-500">
-          Posted by: <span className="font-semibold text-gray-700">
-            {item.ownerName ?? "Unknown Owner"}
+          <T k="Posted by:" /> <span className="font-semibold text-gray-700">
+            {item.ownerName ?? <T k="Unknown Owner" />}
           </span>
         </p>
       </div>

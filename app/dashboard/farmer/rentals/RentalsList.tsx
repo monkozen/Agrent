@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 import RentalEvidencePanel from "@/components/RentalEvidencePanel";
 import ActionDialog from "@/components/ActionDialog";
 import { notifyRental } from "@/lib/rentals/notify";
-import { useLang } from "@/lib/i18n";
+import { useLang, T } from "@/lib/i18n";
 import StatusTimeline, { StatusPill } from "@/components/StatusTimeline";
 
 type Rental = {
@@ -94,12 +94,12 @@ export default function RentalsList({ rentals: initial }: { rentals: Rental[] })
                             : "border border-gray-300 bg-white text-gray-700"
                             }`}
                     >
-                        {tr(t === "all" ? "All" : t.charAt(0).toUpperCase() + t.slice(1))} ({count(t)})
+                        {tr(t === "all" ? t("All") : t.charAt(0).toUpperCase() + t.slice(1))} ({count(t)})
                     </button>
                 ))}
             </div>
 
-            {error && <p className="mb-4 text-sm text-red-600">{error}</p>}
+            {error && <p className="mb-4 text-sm text-red-600"><T k={String(error)} /></p>}
 
             <div className="space-y-4">
                 {shown.length === 0 && (
@@ -123,11 +123,11 @@ export default function RentalsList({ rentals: initial }: { rentals: Rental[] })
                             <p className="mt-1 text-sm text-gray-700">
                                 {formatDate(r.startDate)} – {formatDate(r.endDate)} ({r.days} {tr("days")})
                             </p>
-                            {r.status === "rejected" && r.rejectionReason && <p className="mt-2 rounded-lg bg-red-50 p-2 text-sm text-red-700">Reason: {r.rejectionReason}</p>}
+                            {r.status === "rejected" && r.rejectionReason && <p className="mt-2 rounded-lg bg-red-50 p-2 text-sm text-red-700"><T k="Reason:" /> {r.rejectionReason}</p>}
                         </div>
 
                         <div className="text-right">
-                            <p className="text-xs text-gray-500">{tr("Estimated total")}</p>
+                            <p className="text-xs text-gray-500">{tr(t("Estimated total"))}</p>
                             <p className="text-xl font-bold text-green-800">{peso(r.total)}</p>
                         </div>
 
@@ -139,7 +139,7 @@ export default function RentalsList({ rentals: initial }: { rentals: Rental[] })
                                     href={`/equipment/${r.equipmentId}`}
                                     className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700"
                                 >
-                                    {tr("View")}
+                                    {tr(t("View"))}
                                 </Link>
                             )}
 
@@ -149,7 +149,7 @@ export default function RentalsList({ rentals: initial }: { rentals: Rental[] })
                                     onClick={() => setCancelId(r.id)}
                                     className="rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-red-600 disabled:opacity-50"
                                 >
-                                    {loading === r.id ? tr("Cancelling...") : tr("Cancel")}
+                                    {loading === r.id ? tr(t("Cancelling...")) : tr(t("Cancel"))}
                                 </button>
                             )}
                         </div>

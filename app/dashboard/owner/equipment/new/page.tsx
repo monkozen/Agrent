@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { createClient } from "@/lib/supabase/client";
 import DashboardLayout from "@/components/DashboardLayout";
+import { T, useLang } from "@/lib/i18n";
 
 type Category = {
   id: number;
@@ -33,6 +34,7 @@ const Field = ({
 );
 
 export default function AddEquipmentPage() {
+  const { t } = useLang();
   const supabase = createClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -282,7 +284,7 @@ export default function AddEquipmentPage() {
   return (
     <DashboardLayout role="owner" userName="Maria Santos">
       <h1 className="text-2xl font-semibold text-gray-900">
-        Add New Equipment
+        <T k="Add New Equipment" />
       </h1>
 
       <form
@@ -291,12 +293,12 @@ export default function AddEquipmentPage() {
       >
         <section className="h-fit rounded-xl border border-gray-200 bg-white p-5">
           <h2 className="mb-3 font-semibold text-gray-900">
-            Equipment Images *
+            <T k="Equipment Images *" />
           </h2>
 
           <div className="rounded-lg border-2 border-dashed border-gray-300 p-6 text-center">
             <p className="mb-3 text-sm text-gray-600">
-              Select images of your equipment.
+              <T k="Select images of your equipment." />
             </p>
 
             <input
@@ -309,16 +311,14 @@ export default function AddEquipmentPage() {
             />
 
             <p className="mt-3 text-xs text-gray-500">
-                At least 1 image is required. 
-                You can upload up to 5 JPEG or PNG images.
-                Maximum file size: 5 MB each.
+                <T k="At least 1 image is required. You can upload up to 5 JPEG or PNG images. Maximum file size: 5 MB each." />
             </p>
           </div>
 
           {selectedImages.length > 0 && (
             <div className="mt-4">
               <p className="mb-3 text-sm font-medium text-gray-700">
-                Selected images ({selectedImages.length}/{MAX_IMAGES})
+                <T k="Selected images (" />{selectedImages.length}/{MAX_IMAGES})
               </p>
 
               <div className="grid grid-cols-2 gap-3">
@@ -343,12 +343,12 @@ export default function AddEquipmentPage() {
                       </p>
 
                       <p className="mt-1 text-xs text-gray-500">
-                        {(file.size / (1024 * 1024)).toFixed(2)} MB
+                        {(file.size / (1024 * 1024)).toFixed(2)} <T k="MB" />
                       </p>
 
                       {index === 0 && (
                         <p className="mt-1 text-xs font-medium text-green-700">
-                          Primary image
+                          <T k="Primary image" />
                         </p>
                       )}
 
@@ -361,7 +361,7 @@ export default function AddEquipmentPage() {
                         }
                         className="mt-2 text-xs font-medium text-red-600 hover:text-red-800"
                       >
-                        Remove image
+                        <T k="Remove image" />
                       </button>
                     </div>
                   </div>
@@ -373,10 +373,10 @@ export default function AddEquipmentPage() {
 
         <section className="space-y-4 rounded-xl border border-gray-200 bg-white p-5">
           <h2 className="font-semibold text-gray-900">
-            Equipment Information
+            <T k="Equipment Information" />
           </h2>
           <p className="text-xs text-gray-500">
-            Fields marked with * are required.
+            <T k="Fields marked with * are required." />
           </p>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -386,7 +386,7 @@ export default function AddEquipmentPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className={input}
-                placeholder="Kubota M7040"
+                placeholder={t("Kubota M7040")}
               />
             </Field>
 
@@ -399,7 +399,7 @@ export default function AddEquipmentPage() {
                 disabled={categoriesLoading}
               >
                 <option value="">
-                  {categoriesLoading ? "Loading categories..." : "Select category"}
+                  {categoriesLoading ? t("Loading categories...") : t("Select category")}
                 </option>
                 {categories.map((category) => (
                   <option key={category.id} value={category.id}>
@@ -409,7 +409,7 @@ export default function AddEquipmentPage() {
               </select>
               {categoryError && (
                 <p className="mt-1 text-xs text-red-600">
-                  {categoryError}
+                  <T k={String(categoryError)} />
                 </p>
               )}
             </Field>
@@ -419,7 +419,7 @@ export default function AddEquipmentPage() {
                 value={brand}
                 onChange={(e) => setBrand(e.target.value)}
                 className={input}
-                placeholder="Kubota"
+                placeholder={t("Kubota")}
               />
             </Field>
 
@@ -428,7 +428,7 @@ export default function AddEquipmentPage() {
                 value={model}
                 onChange={(e) => setModel(e.target.value)}
                 className={input}
-                placeholder="M7040"
+                placeholder={t("M7040")}
               />
             </Field>
 
@@ -447,7 +447,7 @@ export default function AddEquipmentPage() {
                 value={capacity}
                 onChange={(e) => setCapacity(e.target.value)}
                 className={input}
-                placeholder="e.g. 2 tons"
+                placeholder={t("e.g. 2 tons")}
               />
             </Field>
 
@@ -470,11 +470,11 @@ export default function AddEquipmentPage() {
                 onChange={(e) => setCondition(e.target.value)}
                 className={input}
               >
-                <option value="">Select condition</option>
-                <option value="Excellent">Excellent</option>
-                <option value="Good">Good</option>
-                <option value="Fair">Fair</option>
-                <option value="Poor">Poor</option>
+                <option value="">{t("Select condition")}</option>
+                <option value="Excellent">{t("Excellent")}</option>
+                <option value="Good">{t("Good")}</option>
+                <option value="Fair">{t("Fair")}</option>
+                <option value="Poor">{t("Poor")}</option>
               </select>
             </Field>
           </div>
@@ -484,10 +484,10 @@ export default function AddEquipmentPage() {
               value={activities}
               onChange={(e) => setActivities(e.target.value)}
               className={input}
-              placeholder="Land Preparation, Planting, Harvesting"
+              placeholder={t("Land Preparation, Planting, Harvesting")}
             />
             <p className="mt-1 text-xs text-gray-500">
-              Separate multiple activities with commas.
+              <T k="Separate multiple activities with commas." />
             </p>
           </Field>
 
@@ -496,10 +496,10 @@ export default function AddEquipmentPage() {
               value={crops}
               onChange={(e) => setCrops(e.target.value)}
               className={input}
-              placeholder="Rice, Corn, Vegetables"
+              placeholder={t("Rice, Corn, Vegetables")}
             />
             <p className="mt-1 text-xs text-gray-500">
-              Separate multiple crops with commas.
+              <T k="Separate multiple crops with commas." />
             </p>
           </Field>
 
@@ -509,7 +509,7 @@ export default function AddEquipmentPage() {
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               className={input}
-              placeholder="Nasugbu, Batangas"
+              placeholder={t("Nasugbu, Batangas")}
             />
           </Field>
 
@@ -520,20 +520,19 @@ export default function AddEquipmentPage() {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               className={input}
-              placeholder="Describe the equipment, its features, and its condition..."
+              placeholder={t("Describe the equipment, its features, and its condition...")}
             />
           </Field>
 
           {error && (
             <p role="alert" className="text-sm text-red-600">
-              {error}
+              <T k={String(error)} />
             </p>
           )}
 
           {saved && (
             <p role="status" className="text-sm text-green-700">
-              Equipment details saved successfully! Your listing is pending
-              admin approval.
+              <T k="Equipment details saved successfully! Your listing is pending admin approval." />
             </p>
           )}
 
@@ -549,7 +548,7 @@ export default function AddEquipmentPage() {
               onClick={() => window.history.back()}
               className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm text-gray-700 hover:bg-gray-50"
             >
-              Cancel
+              <T k="Cancel" />
             </button>
 
             <button
@@ -557,7 +556,7 @@ export default function AddEquipmentPage() {
               disabled={saving || categoriesLoading || categories.length === 0}
               className="rounded-lg bg-green-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {saving ? "Saving..." : "Save Equipment"}
+              {saving ? t("Saving...") : t("Save Equipment")}
             </button>
           </div>
         </section>

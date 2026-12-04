@@ -4,7 +4,7 @@ import {
   CalendarCheck,
   GitCompare,
   Search,
-  Sparkles,
+  Banknote,
   Tractor,
   Wallet,
   ShieldCheck,
@@ -20,7 +20,7 @@ const steps = [
 ];
 
 const features = [
-  { icon: Sparkles, title: "AI recommendations", text: "Tell us your crop, activity and budget, and we suggest the best equipment for you." },
+  { icon: Banknote, title: "Cash payment", text: "Pay the owner directly. No online fees." },
   { icon: GitCompare, title: "Compare equipment", text: "Put equipment side by side to see price, power and condition clearly." },
   { icon: ShieldCheck, title: "Verified listings", text: "Every listing is reviewed by an administrator before farmers can see it." },
   { icon: Wallet, title: "Earn from idle machines", text: "Equipment owners list their machines and earn while they are not in use." },
@@ -32,6 +32,7 @@ export default function Home() {
       <Navbar />
       <main>
         {/* Hero */}
+        <div className="bg-gradient-to-b from-green-50 via-white to-white">
         <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:py-20 md:grid-cols-2">
           <div>
             <span className="inline-flex items-center gap-2 rounded-full bg-green-100 px-4 py-1.5 text-sm font-bold text-green-800">
@@ -51,12 +52,17 @@ export default function Home() {
                 <T k="Create Free Account" /> <ArrowRight size={18} />
               </Link>
               <Link
-                href="/login"
+                href="/equipment"
                 className="inline-flex items-center rounded-full border border-green-300 bg-white px-6 py-3 text-base font-bold text-green-900 transition hover:bg-green-50"
               >
-                <T k="Login" />
+                <T k="Browse Equipment" />
               </Link>
             </div>
+            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-green-900">
+              {["Verified listings", "Cash payment", "Compare equipment"].map((x) => (
+                <li key={x} className="flex items-center gap-2"><ShieldCheck size={16} className="text-green-700" /> <T k={x} /></li>
+              ))}
+            </ul>
           </div>
 
           <div className="relative">
@@ -74,6 +80,7 @@ export default function Home() {
             </div>
           </div>
         </section>
+        </div>
 
         {/* How it works */}
         <section className="mx-auto max-w-6xl px-4 py-12">
@@ -81,7 +88,7 @@ export default function Home() {
           <p className="mx-auto mt-2 max-w-xl text-center text-gray-600"><T k="Three simple steps from search to harvest." /></p>
           <div className="mt-8 grid gap-5 md:grid-cols-3">
             {steps.map((s, i) => (
-              <div key={s.title} className="rounded-2xl border border-gray-200 bg-white p-6">
+              <div key={s.title} className="rounded-2xl border border-gray-200 bg-white p-6 transition hover:-translate-y-1 hover:shadow-lg">
                 <div className="flex items-center gap-3">
                   <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-green-700 text-white"><s.icon size={24} /></span>
                   <span className="text-3xl font-extrabold text-green-200">{i + 1}</span>
@@ -98,7 +105,7 @@ export default function Home() {
           <h2 className="text-center text-3xl font-extrabold text-green-950"><T k="Why choose Agrent" /></h2>
           <div className="mt-8 grid gap-5 sm:grid-cols-2">
             {features.map((f) => (
-              <div key={f.title} className="flex gap-4 rounded-2xl border border-gray-200 bg-white p-6">
+              <div key={f.title} className="flex gap-4 rounded-2xl border border-gray-200 bg-white p-6 transition hover:border-green-400 hover:shadow-md">
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-green-100 text-green-800"><f.icon size={24} /></span>
                 <div>
                   <h3 className="text-lg font-bold text-gray-900"><T k={f.title} /></h3>
@@ -129,7 +136,7 @@ export default function Home() {
       </main>
 
       <footer className="mt-8 border-t border-green-100 bg-white/80 py-6 text-center text-sm text-gray-600">
-        © 2026 Agrent. <T k="Agricultural equipment rental marketplace" />
+        <T k="© 2026 Agrent." /> <T k="Agricultural equipment rental marketplace" />
       </footer>
     </>
   );

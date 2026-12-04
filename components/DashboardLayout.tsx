@@ -5,7 +5,7 @@ import { type ReactNode, Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { useLang } from "@/lib/i18n";
+import { useLang, T } from "@/lib/i18n";
 import LanguageToggle from "@/components/LanguageToggle";
 import type { LucideIcon } from "lucide-react";
 
@@ -13,7 +13,6 @@ import {
   Bell,
   LayoutDashboard,
   Search,
-  Sparkles,
   Scale,
   CalendarCheck,
   Heart,
@@ -36,7 +35,6 @@ const nav: Record<Role, [string, string, LucideIcon][]> = {
   farmer: [
     ["Dashboard", "/dashboard/farmer", LayoutDashboard],
     ["Browse Equipment", "/equipment", Search],
-    ["AI Recommendation", "/recommendations", Sparkles],
     ["Compare Equipment", "/compare", Scale],
     ["My Rentals", "/dashboard/farmer/rentals", CalendarCheck],
     ["Favorites", "/dashboard/farmer/favorites", Heart],
@@ -47,6 +45,7 @@ const nav: Record<Role, [string, string, LucideIcon][]> = {
     ["Add Equipment", "/dashboard/owner/equipment/new", PlusCircle],
     ["Rental Requests", "/dashboard/owner/requests", CalendarCheck],
     ["Earnings", "/dashboard/owner/earnings", Wallet],
+    ["Profile", "/dashboard/owner/profile", User],
   ],
   admin: [
     ["Dashboard", "/dashboard/admin", LayoutDashboard],
@@ -261,7 +260,7 @@ function DashboardLayoutContent({
         <div className="fixed inset-0 z-40 lg:hidden">
           <button
             type="button"
-            aria-label="Close menu"
+            aria-label={t("Close menu")}
             className="absolute inset-0 bg-black/40"
             onClick={() => setOpen(false)}
           />
@@ -284,7 +283,7 @@ function DashboardLayoutContent({
             onClick={() =>
               setOpen((value) => !value)
             }
-            aria-label="Toggle menu"
+            aria-label={t("Toggle menu")}
             aria-expanded={open}
             className="flex h-11 items-center gap-2 rounded-xl border border-gray-300 bg-white px-3 text-base font-semibold text-gray-800 lg:hidden"
           >
@@ -302,7 +301,7 @@ function DashboardLayoutContent({
             {/* Notifications */}
             <button
               type="button"
-              aria-label="Notifications"
+              aria-label={t("Notifications")}
               className="relative flex h-11 w-11 items-center justify-center rounded-full bg-green-50 text-green-800 hover:bg-green-100"
             >
               <Bell size={20} />

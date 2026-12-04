@@ -5,6 +5,7 @@ import DashboardLayout from "@/components/DashboardLayout";
 import PageHeader, { MiniStat } from "@/components/PageHeader";
 import { requireRole } from "@/lib/auth/require-role";
 import { createClient } from "@/lib/supabase/server";
+import { T } from "@/lib/i18n";
 export const instant = false;
 
 const peso = (n: number) => "₱" + n.toLocaleString("en-PH");
@@ -72,7 +73,7 @@ export default async function OwnerEarningsPage() {
 
       <section className="rounded-xl border border-gray-200 bg-white shadow-sm">
         <h2 className="border-b border-gray-100 px-5 py-4 font-semibold text-gray-900">
-          Last 6 months
+          <T k="Last 6 months" />
         </h2>
         <div className="flex h-56 gap-3 px-5 pb-5 pt-6">
           {months.map((m) => (
@@ -92,25 +93,25 @@ export default async function OwnerEarningsPage() {
 
       <section className="mt-6 overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
         <h2 className="border-b border-gray-100 px-5 py-4 font-semibold text-gray-900">
-          Recent completed rentals
+          <T k="Recent completed rentals" />
         </h2>
         <table className="w-full min-w-[520px] text-sm">
           <thead className="text-left text-gray-500">
             <tr>
-              <th className="px-5 py-3 font-medium">Farmer</th>
-              <th className="px-5 py-3 font-medium">Equipment</th>
-              <th className="px-5 py-3 font-medium">End date</th>
-              <th className="px-5 py-3 text-right font-medium">Amount</th>
+              <th className="px-5 py-3 font-medium"><T k="Farmer" /></th>
+              <th className="px-5 py-3 font-medium"><T k="Equipment" /></th>
+              <th className="px-5 py-3 font-medium"><T k="End date" /></th>
+              <th className="px-5 py-3 text-right font-medium"><T k="Amount" /></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100 text-gray-900">
             {completed.slice(0, 10).map((r) => (
               <tr key={r.id}>
                 <td className="px-5 py-3">
-                  {r.renter?.[0]?.full_name ?? "Unknown"}
+                  {r.renter?.[0]?.full_name ?? <T k="Unknown" />}
                 </td>
                 <td className="px-5 py-3">
-                  {r.equipment?.[0]?.name ?? "Equipment"}
+                  {r.equipment?.[0]?.name ?? <T k="Equipment" />}
                 </td>
                 <td className="px-5 py-3">{r.end_date}</td>
                 <td className="px-5 py-3 text-right font-semibold">
@@ -121,7 +122,7 @@ export default async function OwnerEarningsPage() {
             {completed.length === 0 && (
               <tr>
                 <td colSpan={4} className="px-5 py-8 text-center text-gray-500">
-                  No completed rentals yet.
+                  <T k="No completed rentals yet." />
                 </td>
               </tr>
             )}

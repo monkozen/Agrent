@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Plus, Search, Tractor } from "lucide-react";
 import PageHeader, { MiniStat } from "@/components/PageHeader";
-import { useLang } from "@/lib/i18n";
+import { useLang, T } from "@/lib/i18n";
 
 export type OwnerEquipmentItem = {
   id: string;
@@ -98,15 +98,15 @@ export default function OwnerEquipmentManager({ items, loadError }: { items: Own
               <Search size={16} className="absolute left-3 top-3.5 text-gray-400" />
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Search by name, brand or model")} aria-label={t("Search by name, brand or model")} className={`${field} w-full pl-9`} />
             </div>
-            <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status" className={field}>
+            <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label={t("Status")} className={field}>
               <option value="all">{t("All status")}</option>
               {statuses.map((s) => <option key={s} value={s}>{t(formatStatus(s))}</option>)}
             </select>
-            <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Category" className={field}>
+            <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label={t("Category")} className={field}>
               <option value="all">{t("All categories")}</option>
               {categories.map((c) => <option key={c}>{c}</option>)}
             </select>
-            <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort" className={field}>
+            <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label={t("Sort")} className={field}>
               <option value="newest">{t("Newest")}</option>
               <option value="low">{t("Price: low to high")}</option>
               <option value="high">{t("Price: high to low")}</option>
@@ -116,7 +116,7 @@ export default function OwnerEquipmentManager({ items, loadError }: { items: Own
           <p className="mb-4 text-sm text-gray-500">{shown.length} {t("results")}</p>
 
           {shown.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-gray-300 bg-white p-10 text-center text-sm text-gray-500">{t("No equipment matches your search.")}</p>
+            <p className="rounded-xl border border-dashed border-gray-300 bg-white p-10 text-center text-sm text-gray-500">{t(t("No equipment matches your search."))}</p>
           ) : (
             <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {shown.map((item) => (
@@ -143,7 +143,7 @@ export default function OwnerEquipmentManager({ items, loadError }: { items: Own
                       <span className="text-sm font-medium text-gray-500"> / {item.unit}</span>
                     </p>
                     {item.rejectionReason && (
-                      <p className="mt-3 rounded-lg bg-red-50 p-3 text-xs text-red-700">Rejection reason: {item.rejectionReason}</p>
+                      <p className="mt-3 rounded-lg bg-red-50 p-3 text-xs text-red-700"><T k="Rejection reason:" /> {item.rejectionReason}</p>
                     )}
                   </div>
                 </Link>
