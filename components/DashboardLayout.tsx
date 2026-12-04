@@ -14,6 +14,7 @@ import {
   LayoutDashboard,
   Search,
   Scale,
+  Sparkles,
   CalendarCheck,
   Heart,
   Settings,
@@ -21,7 +22,6 @@ import {
   Tractor,
   PlusCircle,
   Wallet,
-  User,
   Users,
   BarChart3,
   Menu,
@@ -35,6 +35,7 @@ const nav: Record<Role, [string, string, LucideIcon][]> = {
   farmer: [
     ["Dashboard", "/dashboard/farmer", LayoutDashboard],
     ["Browse Equipment", "/equipment", Search],
+    ["AI Recommendation", "/recommendations", Sparkles],
     ["Compare Equipment", "/compare", Scale],
     ["My Rentals", "/dashboard/farmer/rentals", CalendarCheck],
     ["Favorites", "/dashboard/farmer/favorites", Heart],
@@ -45,7 +46,6 @@ const nav: Record<Role, [string, string, LucideIcon][]> = {
     ["Add Equipment", "/dashboard/owner/equipment/new", PlusCircle],
     ["Rental Requests", "/dashboard/owner/requests", CalendarCheck],
     ["Earnings", "/dashboard/owner/earnings", Wallet],
-    ["Profile", "/dashboard/owner/profile", User],
   ],
   admin: [
     ["Dashboard", "/dashboard/admin", LayoutDashboard],

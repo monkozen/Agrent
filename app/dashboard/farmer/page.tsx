@@ -1,3 +1,4 @@
+
 import { PageSkeleton } from "@/components/Skeleton";
 import { connection } from "next/server";
 
@@ -9,6 +10,7 @@ import {
   MapPin,
   Scale,
   Search,
+  Sparkles,
   Wallet,
   Clock,
 } from "lucide-react";
@@ -27,6 +29,7 @@ import { T } from "@/lib/i18n";
 
 async function FarmerDashboardContent() {
   await connection();
+
   const profile = await requireRole("farmer");
   const supabase = await createClient();
   const displayName = profile.full_name?.trim() || "Farmer";
@@ -105,6 +108,7 @@ async function FarmerDashboardContent() {
   return (
     <DashboardLayout role="farmer" userName={displayName}>
       <div className="space-y-6">
+        {/* Welcome Banner */}
         <Banner
           title={`Welcome back, ${displayName}!`}
           subtitle="Find the right equipment for your farming needs."
@@ -115,26 +119,37 @@ async function FarmerDashboardContent() {
           >
             <T k="Browse Equipment" />
           </Link>
+
+          <Link
+            href="/recommendations"
+            className="rounded-lg border border-white/60 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10"
+          >
+            <T k="Try AI Recommendation" />
+          </Link>
         </Banner>
 
+        {/* Rental Statistics */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard
             label="Active Rentals"
             value={approved.length}
             icon={<CalendarCheck size={20} />}
           />
+
           <StatCard
             label="Pending Requests"
             value={pending.length}
             icon={<Clock size={20} />}
             tone="blue"
           />
+
           <StatCard
             label="Completed Rentals"
             value={completed.length}
             icon={<CheckCircle2 size={20} />}
             tone="purple"
           />
+
           <StatCard
             label="Completed Rental Value"
             value={formatMoney(completedValue)}
@@ -143,13 +158,22 @@ async function FarmerDashboardContent() {
           />
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        {/* Quick Action Cards */}
+        <div className="grid gap-4 sm:grid-cols-3">
           <ActionCard
             href="/equipment"
             icon={<Search size={22} />}
             title="Browse Equipment"
             hint="Search and find equipment"
           />
+
+          <ActionCard
+            href="/recommendations"
+            icon={<Sparkles size={22} />}
+            title="AI Recommendation"
+            hint="Get AI suggestions"
+          />
+
           <ActionCard
             href="/compare"
             icon={<Scale size={22} />}
@@ -158,6 +182,7 @@ async function FarmerDashboardContent() {
           />
         </div>
 
+        {/* Recent Rentals and Rental Summary */}
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="lg:col-span-2">
             <Panel
@@ -185,6 +210,7 @@ async function FarmerDashboardContent() {
                         <p className="truncate text-sm font-medium text-gray-900">
                           {item?.name ?? <T k="Equipment" />}
                         </p>
+
                         <p className="text-xs text-gray-500">
                           {formatDate(r.start_date)} –{" "}
                           {formatDate(r.end_date)}
@@ -201,6 +227,7 @@ async function FarmerDashboardContent() {
             </Panel>
           </div>
 
+          {/* Rental Summary */}
           <div className="rounded-xl border border-green-200 bg-green-50 p-5">
             <p className="text-xs font-semibold uppercase tracking-wide text-green-700">
               <T k="Rental Summary" />
@@ -224,6 +251,7 @@ async function FarmerDashboardContent() {
 
             <div className="mt-4 border-t border-green-200 pt-4 text-sm text-gray-700">
               <T k="Completed rental value" />
+
               <span className="float-right font-semibold text-gray-900">
                 {formatMoney(completedValue)}
               </span>
@@ -231,6 +259,7 @@ async function FarmerDashboardContent() {
           </div>
         </div>
 
+        {/* Available Equipment */}
         <section>
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-semibold text-gray-900">
@@ -263,6 +292,7 @@ async function FarmerDashboardContent() {
 
                   <p className="mt-2 text-sm font-semibold text-green-800">
                     {formatMoney(Number(item.rental_price))}
+
                     <span className="text-gray-500">
                       {" "}/{item.pricing_unit}
                     </span>
@@ -289,5 +319,3 @@ export default function FarmerDashboard() {
     </Suspense>
   );
 }
-
-
