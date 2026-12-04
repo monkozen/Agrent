@@ -353,7 +353,7 @@ export default function ComparePage() {
             ) : (
               <p className="mt-3 text-sm text-gray-600">
                 AI explanation is temporarily unavailable. The comparison table and
-                key differences above are still based on AgriRent equipment data.
+                key differences above are still based on AgRent equipment data.
               </p>
             )}
           </section>

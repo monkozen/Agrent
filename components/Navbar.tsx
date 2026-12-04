@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -26,7 +26,7 @@ const roleLabels = {
   admin: "Administrator",
 };
 
-export default function Navbar() {
+function NavbarContent() {
   const { t } = useLang();
   const pathname = usePathname();
   const navClass = (href: string) =>
@@ -107,7 +107,7 @@ export default function Navbar() {
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-700 text-white shadow-md">
             <Tractor size={22} />
           </span>
-          Agrent
+          AgRent
         </Link>
 
         <nav className="hidden items-center gap-6 text-base font-semibold text-gray-700 sm:flex">
@@ -210,5 +210,13 @@ export default function Navbar() {
         </div>
       </div>
     </header>
+  );
+}
+
+export default function Navbar() {
+  return (
+    <Suspense fallback={<div className="h-16" />}>
+      <NavbarContent />
+    </Suspense>
   );
 }

@@ -52,10 +52,10 @@ function buildPrompt(
   );
 
   return `
-You are the recommendation explanation assistant for Agrent,
+You are the recommendation explanation assistant for AgRent,
 an agricultural equipment rental platform.
 
-The Agrent backend has already filtered, validated, scored,
+The AgRent backend has already filtered, validated, scored,
 and ranked the equipment below.
 
 IMPORTANT RULES:

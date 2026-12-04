@@ -18,7 +18,7 @@ async function FarmerRentalsContent() {
   const { data, error } = await supabase
     .from("reservations")
     .select(`
-      id, status, start_date, end_date, rental_days,
+      id, status, start_date, end_date, rental_days, owner_response_note,
       daily_rate, estimated_total, start_time, end_time,
       agreement_version, agreement_accepted_at,
       equipment!reservations_equipment_id_fkey(id, name, location)
@@ -43,6 +43,7 @@ async function FarmerRentalsContent() {
     equipmentId: r.equipment?.[0]?.id ?? "",
     name: r.equipment?.[0]?.name ?? "Equipment",
     place: r.equipment?.[0]?.location ?? "Location unavailable",
+    rejectionReason: r.owner_response_note ?? "",
   }));
 
   const count = (status: string) =>

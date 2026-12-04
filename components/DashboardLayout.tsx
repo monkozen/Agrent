@@ -1,7 +1,7 @@
 
 "use client";
 
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -75,7 +75,7 @@ type DashboardLayoutProps = {
   children: ReactNode;
 };
 
-export default function DashboardLayout({
+function DashboardLayoutContent({
   role,
   userName,
   children,
@@ -209,7 +209,7 @@ export default function DashboardLayout({
         </span>
 
         <span className="text-2xl font-extrabold tracking-tight text-white">
-          Agrent
+          AgRent
         </span>
       </Link>
 
@@ -417,5 +417,13 @@ export default function DashboardLayout({
         </main>
       </div>
     </div>
+  );
+}
+
+export default function DashboardLayout(props: DashboardLayoutProps) {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-gray-50" />}>
+      <DashboardLayoutContent {...props} />
+    </Suspense>
   );
 }
