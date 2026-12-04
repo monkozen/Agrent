@@ -1,16 +1,15 @@
-
 "use client";
 
 import { type ReactNode, Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { useLang, T } from "@/lib/i18n";
+import { useLang } from "@/lib/i18n";
+import NotificationBell from "@/components/NotificationBell";
 import LanguageToggle from "@/components/LanguageToggle";
 import type { LucideIcon } from "lucide-react";
 
 import {
-  Bell,
   LayoutDashboard,
   Search,
   Scale,
@@ -299,15 +298,7 @@ function DashboardLayoutContent({
             <LanguageToggle />
 
             {/* Notifications */}
-            <button
-              type="button"
-              aria-label={t("Notifications")}
-              className="relative flex h-11 w-11 items-center justify-center rounded-full bg-green-50 text-green-800 hover:bg-green-100"
-            >
-              <Bell size={20} />
-
-              <span className="absolute right-2.5 top-2.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-amber-500" />
-            </button>
+            <NotificationBell />
 
             {/* Account menu */}
             <div className="relative">

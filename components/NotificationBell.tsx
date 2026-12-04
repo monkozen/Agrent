@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -75,7 +74,7 @@ export default function NotificationBell() {
           error: "Hindi makuha ang mga abiso.",
           actionError: "Hindi ma-update ang abiso.",
           retry: "Subukan muli",
-          recent: "Mga pinakabagong abiso",
+          viewAll: "Tingnan lahat ng abiso",
         }
       : {
           title: "Notifications",
@@ -88,7 +87,7 @@ export default function NotificationBell() {
           error: "Unable to load notifications.",
           actionError: "Unable to update notification.",
           retry: "Try again",
-          recent: "Recent notifications",
+          viewAll: "View all notifications",
         };
 
   const currentSnapshot =
@@ -491,9 +490,17 @@ export default function NotificationBell() {
             )}
           </div>
 
-          <div className="border-t border-gray-100 px-4 py-3 text-center text-xs text-gray-500">
-            {labels.recent}
-          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              router.push("/notifications");
+            }}
+            className="flex w-full items-center justify-center gap-2 border-t border-gray-100 px-4 py-3 text-sm font-semibold text-green-700 transition hover:bg-green-50"
+          >
+            {labels.viewAll}
+            <ChevronRight size={16} />
+          </button>
         </section>
       )}
     </div>

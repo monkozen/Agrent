@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
@@ -12,8 +11,9 @@ import {
   LayoutDashboard,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { useLang, T } from "@/lib/i18n";
+import { useLang } from "@/lib/i18n";
 import LanguageToggle from "@/components/LanguageToggle";
+import NotificationBell from "@/components/NotificationBell";
 
 type UserProfile = {
   full_name: string | null;
@@ -132,6 +132,8 @@ function NavbarContent() {
             <div className="h-10 w-28 animate-pulse rounded-full bg-gray-100" />
           ) : profile ? (
             <>
+              <NotificationBell />
+
               <button
                 type="button"
                 onClick={() => setMenuOpen((value) => !value)}
