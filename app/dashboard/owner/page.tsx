@@ -65,10 +65,10 @@ async function OwnerDashboardContent() {
         >
           <div className="flex flex-wrap gap-2">
             <Link
-              href="/equipment"
+              href="/dashboard/owner/equipment"
               className="inline-flex items-center gap-2 rounded-lg border border-white/40 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10"
             >
-              <Tractor size={18} /> Browse Equipment
+              <Tractor size={18} /> My Equipment
             </Link>
 
             <Link

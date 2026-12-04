@@ -1,8 +1,9 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   Tractor,
   ChevronDown,
@@ -25,8 +26,11 @@ const roleLabels = {
   admin: "Administrator",
 };
 
-export default function Navbar() {
+function NavbarContent() {
   const { t } = useLang();
+  const pathname = usePathname();
+  const navClass = (href: string) =>
+    `hover:text-green-700 ${(href === "/" ? pathname === "/" : pathname.startsWith(href)) ? "text-green-700 underline decoration-2 underline-offset-8" : ""}`;
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [userName, setUserName] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -103,13 +107,13 @@ export default function Navbar() {
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-700 text-white shadow-md">
             <Tractor size={22} />
           </span>
-          Agrent
+          AgRent
         </Link>
 
         <nav className="hidden items-center gap-6 text-base font-semibold text-gray-700 sm:flex">
-          <Link href="/" className="hover:text-green-700">{t("Home")}</Link>
-          <Link href="/equipment" className="hover:text-green-700">{t("Equipment")}</Link>
-          <Link href="/recommendations" className="hover:text-green-700">{t("AI Recommendation")}</Link>
+          <Link href="/" className={navClass("/")}>{t("Home")}</Link>
+          <Link href="/equipment" className={navClass("/equipment")}>{t("Equipment")}</Link>
+          <Link href="/recommendations" className={navClass("/recommendations")}>{t("AI Recommendation")}</Link>
 
           {!loading && profile && (
             <Link
@@ -206,5 +210,13 @@ export default function Navbar() {
         </div>
       </div>
     </header>
+  );
+}
+
+export default function Navbar() {
+  return (
+    <Suspense fallback={<div className="h-16" />}>
+      <NavbarContent />
+    </Suspense>
   );
 }

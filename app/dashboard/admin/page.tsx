@@ -144,7 +144,7 @@ async function AdminDashboardContent() {
       <div className="space-y-6">
         <Banner
           title="System Overview"
-          subtitle="Monitor users, equipment listings, and rentals across Agrent."
+          subtitle="Monitor users, equipment listings, and rentals across AgRent."
         />
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
