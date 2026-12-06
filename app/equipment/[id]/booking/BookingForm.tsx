@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -28,7 +27,6 @@ export default function BookingForm({
     const [startTime, setStartTime] = useState("");
     const [endTime, setEndTime] = useState("");
     const [note, setNote] = useState("");
-    const [meetupLocation, setMeetupLocation] = useState("");
     const [accepted, setAccepted] = useState(false);
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState("");
@@ -98,10 +96,7 @@ export default function BookingForm({
             setMessage("You already have an active rental request for this equipment. Check My Rentals instead of submitting another request.");
             return;
         }
-        if (meetupLocation.trim().length > 0 && meetupLocation.trim().length < 5) {
-            toast({ type: "error", title: "Meetup location is too short", description: "Enter at least 5 characters, or leave the optional field blank." });
-            return;
-        }
+
         if (!days || !startTime || !endTime) {
             toast({
                 type: "error",
@@ -192,20 +187,9 @@ export default function BookingForm({
             });
         } else {
             if (reservationId) void notifyRental(reservationId, "request_submitted");
-            let meetupMessage = "";
-            if (reservationId && meetupLocation.trim()) {
-                const { error: meetupError } = await supabase.rpc("farmer_propose_meetup", {
-                    p_reservation_id: reservationId,
-                    p_location: meetupLocation.trim(),
-                });
-                if (meetupError) {
-                    console.error("Meetup proposal error:", meetupError.message);
-                    meetupMessage = " Your rental request was sent, but the preferred meetup location could not be attached. You can propose it later in My Rentals.";
-                }
-            }
 
             setMessageKind("success");
-            setMessage("Rental request submitted successfully! You can track its status under My Rentals." + meetupMessage);
+            setMessage("Rental request submitted successfully! You can track its status under My Rentals.");
             setHasActiveRequest(true);
 
             toast({
@@ -220,7 +204,6 @@ export default function BookingForm({
             setStartTime("");
             setEndTime("");
             setNote("");
-            setMeetupLocation("");
             setAccepted(false);
         }
 
@@ -285,19 +268,6 @@ export default function BookingForm({
                         />
                     </label>
                 </div>
-
-                <label className="block text-sm font-medium text-gray-700">
-                    Preferred meetup location (optional)
-                    <input
-                        type="text"
-                        value={meetupLocation}
-                        onChange={(e) => setMeetupLocation(e.target.value)}
-                        maxLength={300}
-                        placeholder="Suggest a pickup or meeting place"
-                        className="mt-1 w-full rounded-lg border border-gray-300 p-3"
-                    />
-                    <span className="mt-1 block text-xs font-normal text-gray-500">The owner can accept this location or suggest another one after receiving your request.</span>
-                </label>
 
                 <label className="block text-sm font-medium text-gray-700">
                     <T k="Note to equipment owner (optional)" />

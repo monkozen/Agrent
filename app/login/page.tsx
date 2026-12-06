@@ -268,19 +268,6 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <div className="my-5 flex items-center gap-3 text-xs text-gray-400">
-          <span className="h-px flex-1 bg-gray-200" />
-          <T k="or" />
-          <span className="h-px flex-1 bg-gray-200" />
-        </div>
-
-        <button
-          type="button"
-          className="flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
-        >
-          <T k="Continue with Google" />
-        </button>
-
         <p className="mt-6 text-center text-sm text-gray-500">
           <T k="Don’t have an account?" />{" "}
           <Link
